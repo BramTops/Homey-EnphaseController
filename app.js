@@ -291,6 +291,7 @@ class EnphaseController extends Homey.App {
     userEmail: rawEmail,
     password: rawPassword,
     initialToken,
+    fromPoll = false,
   }) {
     // Trimmed like the pairing views do: a stray space typed in a settings field must never reach the cloud login.
     const userEmail = Credentials.clean(rawEmail);
@@ -311,6 +312,7 @@ class EnphaseController extends Homey.App {
         homey: this.homey,
         enableDiscovery: true,
         log: (msg, ...args) => this.log(`[API ${serial}] ${msg}`, ...args),
+        error: (msg, ...args) => this.error(`[API ${serial}] ${msg}`, ...args),
         userEmail: email,
         password: pass,
         envoySerial: serial,
@@ -337,25 +339,47 @@ class EnphaseController extends Homey.App {
         },
         onIpUpdated: async (newIp) => {
           this.log(`IP updated for gateway serial: ${serial} to ${newIp}. Propagating to devices...`);
+          const paired = this._pairedDevices(serial);
+          if (paired.length === 0) {
+            this.log(`No paired devices found for gateway serial ${serial} during IP update.`);
+            return;
+          }
 
-          for (const dev of this._pairedDevices(serial)) {
+          let updatedCount = 0;
+          for (const dev of paired) {
             try {
               if (dev.getSettings().envoy_ip !== newIp) {
                 this.log(`Updating IP setting for device: ${dev.getName()}`);
                 await dev.setSettings({ envoy_ip: newIp });
+                updatedCount += 1;
               }
             } catch (err) {
               this.error(`Failed to update IP setting for device ${dev.getName()}:`, err.message);
             }
           }
+          this.log(`Propagated IP ${newIp} to ${updatedCount}/${paired.length} device(s) for serial ${serial}.`);
         },
       });
 
       this.apiInstances.set(serial, api);
     } else {
       if (ip && api.envoyIp !== ip) {
-        this.log(`Updating IP for shared EnvoyApi client SN ${serial} from ${api.envoyIp} to ${ip}`);
-        api.envoyIp = ip;
+        // Do not let a poll read of stale device settings revert an IP Auto-IP just updated while setSettings settles.
+        if (fromPoll && api._supersededIp === ip) {
+          if (!api._supersededIpLogged) {
+            api._supersededIpLogged = true;
+            this.log(`[Manager] Keeping Auto-IP ${api.envoyIp} for serial ${serial} (device settings still report ${ip}).`);
+          }
+        } else {
+          this.log(`Updating IP for shared EnvoyApi client SN ${serial} from ${api.envoyIp} to ${ip}`);
+          api.envoyIp = ip;
+          api.sessionCookie = null;
+          api._supersededIp = null;
+          api._supersededIpLogged = false;
+        }
+      } else if (ip && api.envoyIp === ip && api._supersededIp) {
+        api._supersededIp = null;
+        api._supersededIpLogged = false;
       }
       if (userEmail && api.userEmail !== userEmail) {
         this.log(`Updating userEmail for shared EnvoyApi client SN ${serial}`);
@@ -422,6 +446,7 @@ class EnphaseController extends Homey.App {
         userEmail,
         password,
         initialToken: token || null,
+        fromPoll: true,
       });
       return rt.api;
     } catch (err) {
@@ -706,7 +731,11 @@ class EnphaseController extends Homey.App {
   _markSuccess(rt, device, always) {
     const health = rt.health.get(device);
     if (!health) return;
-    health.firstFailAt = null;
+    if (health.firstFailAt) {
+      const durationSec = Math.round((Date.now() - health.firstFailAt) / 1000);
+      this.log(`[Manager] Polling recovered for device ${device.getName()} after ${durationSec} s.`);
+      health.firstFailAt = null;
+    }
     if (always || health.avail !== true) {
       health.avail = true;
       Promise.resolve(device.setAvailable()).catch((err) => {
@@ -724,7 +753,10 @@ class EnphaseController extends Homey.App {
     const health = rt.health.get(device);
     if (!health) return;
     const now = Date.now();
-    if (!health.firstFailAt) health.firstFailAt = now;
+    if (!health.firstFailAt) {
+      health.firstFailAt = now;
+      this.log(`[Manager] Polling failure started for device ${device.getName()}: ${(err && err.message) || 'Unknown error'}`);
+    }
     const elapsedMs = now - health.firstFailAt;
 
     if (elapsedMs >= UNAVAILABLE_GRACE_MS) {
@@ -854,7 +886,7 @@ class EnphaseController extends Homey.App {
             powerForcedOff = await api.getPowerForcedOffstate();
             rt.consecutiveMaintainerFailures = 0;
           } catch (err) {
-            this.error(`[Manager] Failed to fetch power mode for serial ${rt.serial}:`, err.message);
+            this._logFailure(rt, 'Power mode poll', err);
 
             if (err.message && err.message.includes('401')) {
               rt.consecutiveMaintainerFailures += 1;
@@ -877,7 +909,7 @@ class EnphaseController extends Homey.App {
             try {
               pelSettings = await api.getDpelSettings();
             } catch (err) {
-              this.error(`[Manager] Failed to fetch DPEL settings for serial ${rt.serial}:`, err.message);
+              this._logFailure(rt, 'DPEL settings poll', err);
             }
           }
         }
