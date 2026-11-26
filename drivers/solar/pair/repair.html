@@ -33,7 +33,6 @@
       padding: 8px;
     }
 
-    /* Logo Styling */
     .logo-container {
       width: 52px;
       height: 52px;
@@ -52,7 +51,6 @@
       fill: #ffffff;
     }
 
-    /* Custom UI Component: Discovery Badge */
     .discovery-badge {
       display: none;
       background: rgba(0, 129, 255, 0.06);
@@ -90,7 +88,6 @@
       }
     }
 
-    /* Custom UI Component: Error Message */
     .error-msg {
       display: none;
       background: rgba(211, 47, 47, 0.04);
@@ -111,7 +108,6 @@
       }
     }
 
-    /* Success state styling */
     .success-container {
       display: none;
       text-align: center;
@@ -201,7 +197,6 @@
       }
     }
   
-    /* Reuse / migration panels */
     .info-note {
       font-size: 13px;
       line-height: 1.5;
@@ -277,7 +272,6 @@
 
   <div class="card">
 
-    <!-- Repair Form -->
     <div id="form-container">
       <header class="homey-header">
         <div class="logo-container">
@@ -326,7 +320,6 @@
       </form>
     </div>
 
-    <!-- Success Screen -->
     <div id="success-container" class="success-container">
       <div class="success-icon">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -348,7 +341,6 @@
   </div>
 
   <script type="text/javascript">
-    // Run translation immediately on load
     function translateUI() {
       document.title = Homey.__('pair.start.repair_title');
 
@@ -369,7 +361,6 @@
       el.className = 'field-note' + (cls ? ' ' + cls : '');
     }
 
-    // Load current device settings to pre-fill form
     Homey.emit('get_current_settings', {}, function (err, result) {
       if (!err && result) {
         if (result.user_email) document.getElementById('email').value = result.user_email;
@@ -379,7 +370,6 @@
       }
     });
 
-    // Auto-detect IP and Serial from the network
     Homey.emit('get_discovered_ip', {}, function (err, result) {
       if (!err && result) {
         if (result.ip) {
@@ -400,13 +390,11 @@
       }
     });
 
-    // Listen for dynamic discovery updates from the backend in real-time
     Homey.on('discovery_update', function (result) {
       if (result) {
         var ipInput = document.getElementById('ip');
         var serialInput = document.getElementById('serial');
 
-        // Only auto-fill if the input field is currently empty
         if (result.ip && (!ipInput.value || ipInput.value.trim() === '')) {
           ipInput.value = result.ip;
           setNote('ip-note', 'pair.start.ip_auto_detected', 'detected');
@@ -432,7 +420,6 @@
     }
 
     function submitRepair() {
-      // Clear previous error
       var errorMsg = document.getElementById('error-msg');
       errorMsg.style.display = 'none';
       errorMsg.innerText = '';
@@ -452,7 +439,6 @@
         return;
       }
 
-      // Show loading overlay
       Homey.showLoadingOverlay();
 
       var data = {
@@ -462,7 +448,6 @@
         envoy_ip: ip
       };
 
-      // Emit login credentials to driver.js
       Homey.emit('login_repair', data, function (err, result) {
         Homey.hideLoadingOverlay();
 
@@ -472,7 +457,6 @@
         }
 
         if (result && result.success) {
-          // Transition to success screen
           document.getElementById('form-container').style.display = 'none';
           document.getElementById('success-container').style.display = 'block';
 
@@ -515,11 +499,9 @@
         Homey.hideLoadingOverlay();
         if (err) {
           showError(err.message || 'Failed to save settings.');
-          // Switch back to form
           document.getElementById('success-container').style.display = 'none';
           document.getElementById('form-container').style.display = 'block';
         } else {
-          // Close repair window
           Homey.close();
         }
       });

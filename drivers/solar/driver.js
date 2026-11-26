@@ -8,18 +8,10 @@ const EnvoyApi = require('../../lib/EnvoyApi');
 
 class SolarDriver extends Homey.Driver {
 
-  /**
-   * onInit is called when the driver is initialized.
-   */
   async onInit() {
     this.log('Enphase Solar Driver has been initialized');
   }
 
-  /**
-   * onPair is called when a user pairs a new Enphase Solar device.
-   * Production-control probing is opt-in and runs only after the legacy-solar conflict check (blockLegacySolar).
-   * @param {Homey.PairSession} session - The pairing session
-   */
   async onPair(session) {
     PairingHelper.setupPairingSession(this, session, {
       deviceNameKey: 'driver.solar.name',
@@ -31,12 +23,7 @@ class SolarDriver extends Homey.Driver {
     });
   }
 
-  /**
-   * Same-serial legacy solar check that fails closed: when a legacy driver cannot be enumerated the conflict cannot
-   * be ruled out, so the repair stops with a localized (generic) error.
-   * @param {string} serial
-   * @returns {Promise<boolean>} True when a conflicting legacy device exists
-   */
+  // Fails closed: if a legacy driver cannot be enumerated, block rather than assuming no conflict.
   async hasLegacySolarConflict(serial) {
     try {
       return !!(await PairingHelper.findLegacySolarConflict(this.homey, serial, { throwOnError: true }));
@@ -46,15 +33,9 @@ class SolarDriver extends Homey.Driver {
     }
   }
 
-  /**
-   * onRepair is called when a user repairs an Enphase Solar device.
-   * @param {Homey.PairSession} session - The repair session
-   * @param {Homey.Device} device - The device instance being repaired
-   */
   async onRepair(session, device) {
     this.log(`Repair session started for: ${device.getName()}`);
 
-    // Register active mDNS discovery listener for real-time frontend updates
     const discoveryStrategy = this.getDiscoveryStrategy();
     let discoveryResultListener = null;
 
@@ -78,10 +59,8 @@ class SolarDriver extends Homey.Driver {
       }
     });
 
-    // Serial read from the gateway at the entered IP (validated as 12 digits)
     PairingHelper.registerGetSerialHandler(this, session);
 
-    // Handler to get current settings for the device
     session.setHandler('get_current_settings', async () => {
       const settings = device.getSettings();
       return {
@@ -92,7 +71,6 @@ class SolarDriver extends Homey.Driver {
       };
     });
 
-    // Handler to send the auto-discovered parameters to the HTML view
     session.setHandler('get_discovered_ip', async () => {
       this.log('Performing auto-detection for Envoy IP during repair...');
       let discoveredIp = '';
@@ -118,7 +96,6 @@ class SolarDriver extends Homey.Driver {
         }
       }
 
-      // Fallback: If not found via built-in discovery, run direct mDNS scan
       if (!discoveredIp && !discoveredSerial) {
         const directResult = await PairingHelper.scanMdnsDirect(this.log.bind(this), this.error.bind(this), this.homey);
         if (directResult) {
@@ -133,7 +110,6 @@ class SolarDriver extends Homey.Driver {
       };
     });
 
-    // Handler to authenticate and verify credentials
     session.setHandler('login_repair', async (data) => {
       const {
         user_email: userEmail,
@@ -193,7 +169,6 @@ class SolarDriver extends Homey.Driver {
       }
     });
 
-    // Handler to save the validated settings back to the device
     session.setHandler('save_repair_settings', async (data) => {
       const {
         user_email: userEmail,
@@ -208,13 +183,10 @@ class SolarDriver extends Homey.Driver {
 
       this.log(`Saving repaired settings for gateway: ${device.getName()}`);
 
-      // Update global cached settings
       await this.homey.settings.set('user_email', userEmail);
       await this.homey.settings.set('password', password);
 
-      // device.setSettings() does not trigger device.onSettings(), so run the same settings handling explicitly:
-      // validation, token store refresh and re-registration under a changed serial.
-      // A rejected change must not stay saved while the runtime keeps using the old settings: roll back on failure.
+      // device.setSettings() does not trigger device.onSettings(); roll back if validation fails.
       const previous = device.getSettings();
       await device.setSettings({
         user_email: userEmail,

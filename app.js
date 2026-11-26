@@ -50,12 +50,10 @@ const METERS_CONFIG_RETRY_MS = 30000;
 // gateway/network errors must not flip devices unavailable (and fire Flows)
 const UNAVAILABLE_GRACE_MS = 30 * 60 * 1000;
 const KNOWN_SOURCES = ['meters', 'production', 'batteryPower', 'inventory'];
-// Instantaneous power fields whose skipped (stale/unknown) readings are logged, and how often a stale one repeats
 const POWER_FIELDS = ['solarW', 'gridW', 'homeW'];
 const STALE_LOG_REPEAT_MS = 5 * 60 * 1000;
 const EVENT_FLOW = 'enphase:flow';
 const EVENT_GATEWAYS = 'enphase:gateways';
-// Flow action card id -> widget snapshot field (see lib/widgetFeed.js)
 const WIDGET_FLOW_CARDS = {
   set_widget_solar_power: 'solarW',
   set_widget_grid_power: 'gridW',
@@ -75,21 +73,17 @@ const settle = (promise) => promise.then(
 
 class EnphaseController extends Homey.App {
 
-  /**
-   * onInit is called when the app is initialized.
-   */
   async onInit() {
     this.apiInstances = new Map();
-    this.gateways = new Map(); // serial -> runtime state of the per-gateway scheduler
+    this.gateways = new Map();
     this._noticePromises = new Map();
     this._gatewaysJson = null;
     this._timezone = 'UTC';
-    // Widget-only values pushed by Flow cards. Never fed to devices or the energy model.
+    // Widget-only values pushed by Flow cards; never fed to devices or the energy model.
     this.widgetFeed = new WidgetFeed();
     this._registerWidgetFlowCards();
     this.log('Enphase Controller has been initialized');
 
-    // Drop stale gateway-migration snapshots (credentials saved for a removal-first migration that never completed)
     try {
       if (typeof PairingHelper.pruneMigrationSnapshots === 'function') PairingHelper.pruneMigrationSnapshots(this.homey);
     } catch (err) {
@@ -97,9 +91,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * onUninit is called when the app stops: stop all timers and flush battery counters.
-   */
   async onUninit() {
     for (const rt of this.gateways.values()) {
       this._stopTimer(rt);
@@ -120,14 +111,6 @@ class EnphaseController extends Homey.App {
     this.apiInstances.clear();
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Timeline notices
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * Post a timeline notice once, guarded by an app setting. Concurrent callers share one in-flight promise.
-   * @private
-   */
   async _postNoticeOnce({ settingKey, messageKey, label }) {
     if (this.homey.settings.get(settingKey)) {
       return;
@@ -158,13 +141,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Post the versioned 2.0 migration notice for a deprecated driver, once per driver id.
-   * Locale key `timeline.migration_2_0_<driverId>`, guarded by app setting `migration_2_0_<driverId>_notice_sent`.
-   * The caller is a device of that driver, so users without one are never notified. Message text lives in the locales.
-   * @param {string} driverId - Deprecated driver id (e.g. 'envoy', 'gateway', 'homeload')
-   * @returns {Promise<void>}
-   */
   async notifyDeprecatedDriver(driverId) {
     if (typeof driverId !== 'string' || !/^[a-z0-9_-]+$/i.test(driverId)) {
       this.error('notifyDeprecatedDriver called with an invalid driver id.');
@@ -177,10 +153,7 @@ class EnphaseController extends Homey.App {
     });
   }
 
-  /**
-   * Resolve the Homey Pro timezone. Refreshes each call to handle DST transitions.
-   * @returns {Promise<string>} IANA timezone string (e.g. 'Europe/Amsterdam')
-   */
+  // Refreshed each call to handle DST transitions.
   async getTimezone() {
     try {
       if (this.homey && this.homey.clock && typeof this.homey.clock.getTimezone === 'function') {
@@ -192,11 +165,6 @@ class EnphaseController extends Homey.App {
     return this._timezone;
   }
 
-  /**
-   * Format a Unix epoch timestamp (seconds) to HH:mm string in local timezone.
-   * @param {number} timestampSeconds - Unix epoch in seconds
-   * @returns {Promise<string>} Formatted time string (e.g. '14:30') or '-' if falsy
-   */
   async formatTimeLocal(timestampSeconds) {
     if (!timestampSeconds) return '-';
     const timezone = await this.getTimezone();
@@ -218,10 +186,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Get the current local day of the month based on the Homey timezone.
-   * @returns {Promise<number>} Day of month (1-31)
-   */
   async getLocalDayOfMonth() {
     const timezone = await this.getTimezone();
     try {
@@ -236,17 +200,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Shared API client and driver-independent propagation
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * All paired devices (every app driver, registered for polling or not) on a gateway serial.
-   * Driver-independent: token, IP and role propagation never branch on driver ids.
-   * @param {string} serial - Gateway serial
-   * @returns {Array<Homey.Device>}
-   * @private
-   */
   _pairedDevices(serial) {
     const out = [];
     let drivers;
@@ -273,18 +226,8 @@ class EnphaseController extends Homey.App {
     return out;
   }
 
-  /**
-   * Get or create a shared EnvoyApi instance for a gateway serial number.
-   * One client (one JWT, one cached session cookie) serves every device on a serial: the gateway has few
-   * concurrent session/connection slots, and separate clients would log in over each other.
-   * @param {Object} opts
-   * @param {string} opts.serial - 12-digit Envoy serial number
-   * @param {string} opts.ip - Local Envoy IP address
-   * @param {string} [opts.userEmail] - Enlighten Email (optional fallback)
-   * @param {string} [opts.password] - Enlighten Password (optional fallback)
-   * @param {string} [opts.initialToken] - Stored JWT
-   * @returns {EnvoyApi}
-   */
+  // One client (one JWT, one cached session cookie) serves every device on a serial: the gateway has few
+  // concurrent session/connection slots, and separate clients would log in over each other.
   getApiInstance({
     serial,
     ip,
@@ -407,11 +350,7 @@ class EnphaseController extends Homey.App {
     return api;
   }
 
-  /**
-   * Pick the device whose settings and token the shared client uses: a maintainer token is preferred (it unlocks
-   * power-mode/DPEL reads), then any control-capable device (one that exposes `isMaintainer`), then any with a token.
-   * @private
-   */
+  // Prefer a maintainer token (unlocks power-mode/DPEL reads), then any control-capable device, then any with a token.
   _pickRepresentative(devices) {
     const hasToken = (d) => {
       try {
@@ -428,17 +367,12 @@ class EnphaseController extends Homey.App {
       || devices[0];
   }
 
-  /**
-   * Shared client for a gateway runtime, refreshed from the representative device's settings.
-   * @private
-   */
   _resolveApi(rt) {
     const rep = this._pickRepresentative([...rt.devices.keys()]);
     if (!rep) return null;
     try {
       const settings = rep.getSettings();
       const token = rep.getStoreValue('enphase_token');
-      // Empty device credential fields fall back to the saved account (see lib/accountCredentials.js).
       const { userEmail, password } = Credentials.resolveCredentials(this.homey, settings);
       rt.api = this.getApiInstance({
         serial: rt.serial,
@@ -455,15 +389,7 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Registration
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * Normalise a registration declaration. Two-argument callers (legacy envoy/gateway/homeload) become
-   * `{ telemetry: 'production', fast: false }`; new drivers declare their needs.
-   * @private
-   */
+  // Two-argument callers (legacy envoy/gateway/homeload) default to `{ telemetry: 'production', fast: false }`.
   _normalizeDeclaration(declaration) {
     if (!declaration || typeof declaration !== 'object') {
       return {
@@ -478,15 +404,8 @@ class EnphaseController extends Homey.App {
     };
   }
 
-  /**
-   * Register a device for polling.
-   * Devices never poll the gateway themselves: one scheduler per serial fetches once and dispatches to all devices.
-   * Per-device polling multiplied requests on the small gateway and raced on session/token refresh.
-   * Availability is owned by the core while a device is registered.
-   * @param {string} serial - Gateway serial number
-   * @param {Homey.Device} device - Device instance
-   * @param {Object} [declaration] - Optional `{ telemetry: 'production'|'inverters'|null, fast: boolean, sources?: Array<'meters'|'production'|'batteryPower'|'inventory'> }`
-   */
+  // Declaration: `{ telemetry: 'production'|'inverters'|null, fast: boolean, sources?: Array<'meters'|'production'|'batteryPower'|'inventory'> }`.
+  // Availability is core-owned while a device is registered.
   registerDevice(serial, device, declaration) {
     if (!serial || !device) return;
     this.log(`[Manager] Registering device: ${device.getName()} for serial: ${serial}`);
@@ -527,11 +446,6 @@ class EnphaseController extends Homey.App {
     this._emitGateways();
   }
 
-  /**
-   * Unregister a device when it is deleted or uninitialized.
-   * @param {string} serial - Gateway serial number
-   * @param {Homey.Device} device - Device instance
-   */
   unregisterDevice(serial, device) {
     if (!serial || !device) return;
     this.log(`[Manager] Unregistering device: ${device.getName()} for serial: ${serial}`);
@@ -560,13 +474,6 @@ class EnphaseController extends Homey.App {
     this._emitGateways();
   }
 
-  /**
-   * A registered device changed its `poll_interval` setting (or declaration inputs): recompute the effective fast
-   * interval for its gateway. This is the only "notify the manager" call.
-   * @param {string} serial - Gateway serial number
-   * @param {Homey.Device} device - Device instance
-   * @returns {Promise<void>}
-   */
   async reconfigureDevice(serial, device) {
     const rt = this.gateways.get(serial);
     if (!rt || !rt.devices.has(device)) return;
@@ -586,10 +493,6 @@ class EnphaseController extends Homey.App {
     }, 1000);
   }
 
-  /**
-   * Force an immediate slow-tier poll for a serial number (coalesced with any running poll).
-   * @param {string} serial - Gateway serial number
-   */
   async triggerImmediatePoll(serial) {
     if (!serial) return;
     this.log(`[Manager] Triggering immediate poll for serial: ${serial}`);
@@ -605,12 +508,12 @@ class EnphaseController extends Homey.App {
     };
     return {
       serial,
-      devices: new Map(), // device -> { decl, snapshot }
-      health: new Map(), // device -> { avail, firstFailAt }
+      devices: new Map(),
+      health: new Map(),
       model: new GatewayEnergyModel({ serial, log: (msg, ...args) => this.log(`[Energy ${serial}] ${msg}`, ...args), storage }),
       api: null,
-      timer: null, // fast/background tick
-      slowTimer: null, // slow tier, fixed 120 s
+      timer: null,
+      slowTimer: null,
       reconfigureTimer: null,
       tickMs: null,
       fastMs: null,
@@ -624,8 +527,8 @@ class EnphaseController extends Homey.App {
       cfgTriedAt: 0,
       wantsSnapshots: false,
       latest: null,
-      network: null, // last parsed /home.json uplink: { wifi, signalPercent }
-      networkMode: 'unknown', // 'unknown' (not read yet) | 'wifi' (keep polling) | 'done' (wired/unsupported: stop)
+      network: null,
+      networkMode: 'unknown', // 'unknown' | 'wifi' (keep polling) | 'done' (wired/unsupported: stop)
       consecutiveMaintainerFailures: 0,
       errLog: new Map(),
       skipLog: new Map(),
@@ -651,10 +554,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Requested fast interval of a device: `poll_interval` clamped to [5, 120] s; missing/invalid means 15 s.
-   * @private
-   */
   _requestedSeconds(device) {
     let value = null;
     try {
@@ -666,20 +565,13 @@ class EnphaseController extends Homey.App {
     return Math.min(FAST_MAX_SECONDS, Math.max(FAST_MIN_SECONDS, Math.round(value)));
   }
 
-  /**
-   * Recompute the effective fast interval (fastest request among fast devices) and (re)create the scheduler timers
-   * when the cadence changed: the fast/background tick timer, and a separate fixed 120 s slow-tier timer that
-   * exists while a registered device declares telemetry. Widgets never request an interval or keep polling alive.
-   * @returns {boolean} true when the fast interval changed
-   * @private
-   */
+  // Widgets never request an interval or keep polling alive.
   _applySchedule(rt) {
     const fastDevices = [...rt.devices.entries()].filter(([, e]) => e.decl.fast).map(([d]) => d);
     const fastMs = fastDevices.length > 0 ? Math.min(...fastDevices.map((d) => this._requestedSeconds(d))) * 1000 : null;
     const tickMs = fastMs || SLOW_INTERVAL_MS;
     const changed = fastMs !== rt.fastMs;
 
-    // The tick timer only serves the fast tier and background refreshes (snapshot devices)
     if (!fastMs && !rt.wantsSnapshots) {
       if (rt.timer) this.homey.clearInterval(rt.timer);
       rt.timer = null;
@@ -706,11 +598,6 @@ class EnphaseController extends Homey.App {
     return changed;
   }
 
-  /**
-   * Scheduler tick for the fast tier and background refreshes (the slow tier has its own timer). Nothing here is
-   * awaited; each tier guards itself with a busy flag so slow responses cannot accumulate a backlog of ticks.
-   * @private
-   */
   _tick(rt) {
     if (this.gateways.get(rt.serial) !== rt) return;
     if (rt.fastMs) {
@@ -719,15 +606,8 @@ class EnphaseController extends Homey.App {
     this._runBackground(rt);
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Availability (core-owned) and failure tracking
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * A device's data was obtained: mark it available. Devices without `sources` (legacy) keep the 1.5.x behaviour of
-   * asserting availability on every successful slow poll; others only on transitions.
-   * @private
-   */
+  // Legacy devices (without `sources`) keep the 1.5.x behaviour of asserting availability on every slow poll;
+  // declared devices only transition.
   _markSuccess(rt, device, always) {
     const health = rt.health.get(device);
     if (!health) return;
@@ -744,11 +624,7 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * A device's required telemetry failed. The 30-minute clock is per device and starts at the first failed attempt
-   * after its last success.
-   * @private
-   */
+  // The 30-minute unavailability clock is per device and starts at the first failure after its last success.
   _markFailure(rt, device, err) {
     const health = rt.health.get(device);
     if (!health) return;
@@ -770,15 +646,7 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Report the outcome of a source to every registered device that declares it in `sources`.
-   * An `absent` source (e.g. meters without an enabled CT) is neither success nor failure.
-   * @param {Object} rt
-   * @param {'meters'|'production'|'batteryPower'|'inventory'} source
-   * @param {'ok'|'fail'|'absent'} outcome
-   * @param {Error} [err]
-   * @private
-   */
+  // An `absent` source (e.g. meters without an enabled CT) counts as neither success nor failure.
   _sourceOutcome(rt, source, outcome, err) {
     if (outcome === 'absent') return;
     for (const [device, entry] of rt.devices) {
@@ -788,7 +656,7 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /** Log a repeating failure at most once per message per 5 minutes (the fast tier would flood the log). */
+  // Throttle repeating failures to 5 min so the fast tier cannot flood the log.
   _logFailure(rt, key, err) {
     const now = Date.now();
     const prev = rt.errLog.get(key);
@@ -797,12 +665,8 @@ class EnphaseController extends Homey.App {
     this.error(`[Manager] ${key} failed for serial ${rt.serial}:`, err.message);
   }
 
-  /**
-   * If the cloud login rejected the credentials, clear the stored tokens. Local failures (401, 503, timeouts) never
-   * clear the JWT. Note: fetchNewToken() currently rethrows a generic "Both ... paths failed" message, so this
-   * branch is effectively unreachable today (auth semantics are deliberately unchanged).
-   * @private
-   */
+  // Local failures (401, 503, timeouts) never clear the JWT. Note: fetchNewToken() currently rethrows a generic
+  // message, so this branch is effectively unreachable today (auth semantics deliberately unchanged).
   async _maybeClearTokens(rt, api, err) {
     if (!(err && err.message && (err.message.includes('login failed') || err.message.includes('verify email and password')))) return;
     this.log(`[Manager] Invalid credentials detected for serial ${rt.serial}. Clearing tokens.`);
@@ -814,14 +678,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Slow tier (legacy cycle)
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * Central slow-tier poll handler for a specific serial number (production, inverters, power mode, DPEL).
-   * @param {string} serial - Gateway serial number
-   */
   async pollGateway(serial) {
     const rt = this.gateways.get(serial);
     if (!rt || rt.devices.size === 0) {
@@ -852,10 +708,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Slow tier body. Devices are selected by their declared telemetry, never by driver id.
-   * @private
-   */
   async _runSlow(rt) {
     const entries = [...rt.devices.entries()];
     const productionDevices = entries.filter(([, e]) => e.decl.telemetry === 'production').map(([d]) => d);
@@ -874,11 +726,10 @@ class EnphaseController extends Homey.App {
     let prodData = null;
     let prodError = null;
     let powerForcedOff = false;
-    let pelSettings = null; // Stored DPEL (dynamic limit) settings from local gateway API
+    let pelSettings = null;
     let invertersData = null;
     let invertersError = null;
 
-    // 1. Production telemetry (plus power mode / DPEL for maintainer tokens)
     if (productionDevices.length > 0) {
       try {
         if (isMaintainer) {
@@ -904,7 +755,7 @@ class EnphaseController extends Homey.App {
             }
           }
 
-          // DPEL (dynamic export/production limit) only works on metered gateways; skipped on unmetered ones
+          // DPEL only works on metered gateways; skipped on unmetered ones
           if (isMetered) {
             try {
               pelSettings = await api.getDpelSettings();
@@ -929,7 +780,6 @@ class EnphaseController extends Homey.App {
       }
     }
 
-    // 2. Individual inverter telemetry
     if (invertersDevices.length > 0) {
       try {
         invertersData = await api.getInvertersData();
@@ -940,10 +790,8 @@ class EnphaseController extends Homey.App {
       }
     }
 
-    // 3. Network uplink (/home.json): once, then only while on Wi-Fi
     if (rt.networkMode !== 'done') await this._refreshNetwork(rt, api);
 
-    // 4. Dispatch legacy telemetry, then settle availability
     for (const dev of productionDevices) {
       if (prodData) {
         // homeload-style handlers ignore the extra arguments
@@ -957,7 +805,7 @@ class EnphaseController extends Homey.App {
     const settleDevices = (list, error, source) => {
       for (const dev of list) {
         const entry = rt.devices.get(dev);
-        if (!entry || entry.decl.sources) continue; // unregistered meanwhile, or handled per source below
+        if (!entry || entry.decl.sources) continue;
         if (error) this._markFailure(rt, dev, error);
         else this._markSuccess(rt, dev, true);
       }
@@ -969,10 +817,7 @@ class EnphaseController extends Homey.App {
     if (prodData) this._publish(rt);
   }
 
-  /**
-   * Read /home.json and deliver the uplink to devices. Failures never affect availability or the rest of the cycle.
-   * @private
-   */
+  // Failures never affect availability or the rest of the slow cycle; 404 counts as unknown (stop polling).
   async _refreshNetwork(rt, api) {
     let network;
     try {
@@ -995,7 +840,6 @@ class EnphaseController extends Homey.App {
     for (const device of rt.devices.keys()) this._deliverNetwork(device, rt.network);
   }
 
-  /** Deliver the network uplink to one device (duck-typed onNetworkStatus); never throws. @private */
   _deliverNetwork(device, network) {
     if (typeof device.onNetworkStatus !== 'function') return;
     Promise.resolve()
@@ -1011,31 +855,16 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // Fast tier and background refreshes
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * Gateway-wide "Ignore production meter" (solar device setting, duck-typed so other drivers simply lack it).
-   * Evaluated per poll from the registered devices, so a changed setting applies on the next tick.
-   * @private
-   */
   _ignoresProductionMeter(rt) {
     return [...rt.devices.keys()].some((d) => d.ignoreProductionMeter === true);
   }
 
-  /** Feed the cached meters configuration (shared with the slow tier's TTL cache) to the model. */
   _syncMetersConfig(rt, api) {
     rt.model.setMetersConfig(api.cachedMeters, api.metersConfigAbsent, api.cachedMetersAt, {
       ignoreProduction: this._ignoresProductionMeter(rt),
     });
   }
 
-  /**
-   * One fast attempt: endpoint-gated light reads, recorded per source, then publish. Skipped while the previous
-   * attempt is still running (no backlog).
-   * @private
-   */
   async _runFast(rt) {
     if (!rt.fastMs || rt.fastBusy || rt.devices.size === 0) return;
     rt.fastBusy = true;
@@ -1044,8 +873,7 @@ class EnphaseController extends Homey.App {
       if (!api) return;
       const { model } = rt;
 
-      // The CT configuration maps readings to roles. Only when it is unknown is it fetched inline (a cheap
-      // request, rate-limited to every 30 s); normally it is refreshed in the background.
+      // Only fetch CT config inline when unknown (rate-limited to 30 s); normally refreshed in background.
       this._syncMetersConfig(rt, api);
       let configError = null;
       if (model.needsMetersConfig() && Date.now() - rt.cfgTriedAt >= METERS_CONFIG_RETRY_MS) {
@@ -1058,7 +886,6 @@ class EnphaseController extends Homey.App {
         }
       }
 
-      // Gate individual endpoints, not the whole tier
       const readMeters = model.shouldReadMeters();
       const readBattery = model.shouldReadBattery();
       const [metersResult, batteryResult] = await Promise.all([
@@ -1067,7 +894,6 @@ class EnphaseController extends Homey.App {
       ]);
       if (this.gateways.get(rt.serial) !== rt) return;
 
-      // Meters
       if (metersResult) {
         let error = metersResult.ok ? null : metersResult.error;
         if (metersResult.ok) {
@@ -1094,13 +920,12 @@ class EnphaseController extends Homey.App {
         await this._maybeClearTokens(rt, api, configError);
       }
 
-      // Battery power
       if (batteryResult) {
         let error = batteryResult.ok ? null : batteryResult.error;
         if (batteryResult.ok) {
           try {
             const { units } = model.recordBatteryPower(batteryResult.value, batteryResult.at, batteryResult.mono);
-            if (units === 0 && model.hasBattery() === null && rt.invFailures === 0) rt.invDueAt = 0; // let the inventory decide soon
+            if (units === 0 && model.hasBattery() === null && rt.invFailures === 0) rt.invDueAt = 0; // let inventory decide soon
           } catch (err) {
             error = err;
           }
@@ -1125,11 +950,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Background refreshes (inventory, meter configuration). Fire-and-forget: never awaited by a fast tick.
-   * @param {Object} rt
-   * @private
-   */
   _runBackground(rt) {
     if (!rt.wantsSnapshots || rt.bgBusy) return;
     const now = Date.now();
@@ -1193,14 +1013,6 @@ class EnphaseController extends Homey.App {
     });
   }
 
-  // ---------------------------------------------------------------------------------------------------------------
-  // State snapshot publication and widget feed
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /**
-   * Build the snapshot, hand it to every snapshot-model device (each call isolated) and emit `enphase:flow`.
-   * @private
-   */
   _publish(rt) {
     if (!rt.wantsSnapshots || this.gateways.get(rt.serial) !== rt) return;
     let state;
@@ -1219,12 +1031,6 @@ class EnphaseController extends Homey.App {
     this._emitWidgetState(rt);
   }
 
-  /**
-   * Diagnostics for power readings the devices will not show: a stale or unknown field keeps its last capability value,
-   * so say why (age against the freshness limit). Logged when the situation changes and, while stale, every 5 minutes;
-   * a recovery is logged once.
-   * @private
-   */
   _logSkippedReadings(rt, state) {
     try {
       if (!rt.skipLog) rt.skipLog = new Map();
@@ -1251,17 +1057,11 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /** Emit `enphase:flow`: the widget view (lib/widgetView.js) of the latest snapshot with Flow values laid over it. @private */
   _emitWidgetState(rt) {
     const view = this.getWidgetView(rt.serial);
     if (view) this._realtime(EVENT_FLOW, view);
   }
 
-  /**
-   * Register the widget Flow action cards. They only write to the widget overlay (lib/widgetFeed.js); the value
-   * a user wires in is cached until the next one arrives and competes with the gateway's own reading on recency.
-   * @private
-   */
   _registerWidgetFlowCards() {
     Object.entries(WIDGET_FLOW_CARDS).forEach(([cardId, field]) => {
       try {
@@ -1291,7 +1091,6 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /** Autocomplete options for the widget Flow cards: the gateways the widget can show. @private */
   _widgetGatewayOptions(query) {
     const needle = String(query || '').trim().toLowerCase();
     return this.getKnownGateways()
@@ -1300,14 +1099,6 @@ class EnphaseController extends Homey.App {
       .map((g) => ({ id: g.serial, name: g.name, description: g.serial }));
   }
 
-  /**
-   * Cache a Flow-provided power value for the widget and push it to open widgets.
-   * Invalid values (null, NaN, text) and unknown gateways are ignored; they never clear an existing value.
-   * @param {string} serial - Gateway serial
-   * @param {'solarW'|'gridW'|'homeW'|'batteryW'|'soc'} field
-   * @param {number} value - Watts for power fields; percentage for SoC
-   * @returns {boolean} Whether the value was accepted
-   */
   setWidgetValue(serial, field, value) {
     const rt = this.gateways ? this.gateways.get(serial) : null;
     if (!rt) return false;
@@ -1316,14 +1107,6 @@ class EnphaseController extends Homey.App {
     return true;
   }
 
-  /**
-   * Cache the import and export tariff (price per kWh) for the widget and push it to open widgets.
-   * An invalid price is ignored and never clears a cached one.
-   * @param {string} serial - Gateway serial
-   * @param {number} importPrice
-   * @param {number} exportPrice
-   * @returns {boolean} Whether at least one price was accepted
-   */
   setWidgetTariff(serial, importPrice, exportPrice) {
     const rt = this.gateways ? this.gateways.get(serial) : null;
     if (!rt) return false;
@@ -1332,7 +1115,6 @@ class EnphaseController extends Homey.App {
     return true;
   }
 
-  /** Deliver a snapshot to one device without letting a sync throw or a slow handler affect others. */
   _deliver(device, state) {
     Promise.resolve().then(() => device.onEnphaseState(state)).catch((err) => {
       this.error(`[Manager] Device ${device.getName()} onEnphaseState failed:`, err.message);
@@ -1351,24 +1133,13 @@ class EnphaseController extends Homey.App {
     }
   }
 
-  /**
-   * Latest state snapshot for a gateway serial, as the widget sees it: widget-only Flow values (setWidgetValue) are
-   * laid over it. Devices keep getting the raw snapshot.
-   * @param {string} serial - Gateway serial
-   * @returns {Object|null} Frozen snapshot, or null before the first publication / without snapshot devices
-   */
+  // Merged with widget-only Flow values; devices keep receiving the raw snapshot.
   getLatestState(serial) {
     const rt = this.gateways ? this.gateways.get(serial) : null;
     if (!rt || !rt.latest) return null;
     return this.widgetFeed.merge(serial, rt.latest, Date.now());
   }
 
-  /**
-   * What the widgets draw for a gateway right now (lib/widgetView.js): readings with their status, present nodes and
-   * the allocated flows, judged at the current time.
-   * @param {string} serial - Gateway serial
-   * @returns {Object|null} View, or null before the first publication / without snapshot devices
-   */
   getWidgetView(serial) {
     const now = Date.now();
     const rt = this.gateways ? this.gateways.get(serial) : null;
@@ -1376,12 +1147,7 @@ class EnphaseController extends Homey.App {
     return buildWidgetView(this.widgetFeed.merge(serial, rt.latest, now), now);
   }
 
-  /**
-   * Credential-free list of known gateways, from all paired devices of all drivers (so legacy-only and
-   * not-yet-registered gateways are listed). `widgetEligible` is true while a snapshot-model device (declared and
-   * implementing onEnphaseState) is registered on the serial.
-   * @returns {Array<{ serial: string, name: string, widgetEligible: boolean }>}
-   */
+  // Credential-free list across all drivers (including legacy-only); widgetEligible requires a snapshot device.
   getKnownGateways() {
     if (!this.gateways || !this.homey || !this.homey.drivers) return [];
     const found = new Map();
@@ -1429,7 +1195,6 @@ class EnphaseController extends Homey.App {
       .sort((a, b) => a.serial.localeCompare(b.serial));
   }
 
-  /** Emit `enphase:gateways` when the gateway list or eligibility changed. @private */
   _emitGateways() {
     const list = this.getKnownGateways();
     const json = JSON.stringify(list);

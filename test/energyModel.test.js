@@ -421,16 +421,13 @@ test.describe('GatewayEnergyModel snapshot', () => {
       },
     });
     m.recordProduction(slow(NOW, 40), NOW);
-    // No meter reading yet: the fresh production.json value is shown instead of nothing.
     let snap = m.snapshot(NOW, { fastIntervalSeconds: 15 });
     assert.equal(snap.solarW, 40);
     assert.equal(snap.fields.solarW.source, 'production');
-    // A fresh CT reading wins.
     m.recordMeters([reading(704643328, { activePower: 55, timestamp: NOW / 1000 })], NOW);
     snap = m.snapshot(NOW, { fastIntervalSeconds: 15 });
     assert.equal(snap.solarW, 55);
     assert.equal(snap.fields.solarW.source, 'meters');
-    // The CT reading goes stale while production.json keeps arriving.
     m.recordProduction(slow(NOW + 100000, 30), NOW + 100000);
     snap = m.snapshot(NOW + 100000, { fastIntervalSeconds: 15 });
     assert.equal(snap.solarW, 30);

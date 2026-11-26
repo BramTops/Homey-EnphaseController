@@ -87,7 +87,6 @@
       margin: 0;
     }
 
-    /* Card styling with glassmorphism */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -109,7 +108,6 @@
       padding-bottom: 8px;
     }
 
-    /* Table styling */
     .table-container {
       overflow-x: auto;
       margin: 0 -18px;
@@ -170,7 +168,6 @@
       display: block;
     }
 
-    /* Form control styling */
     .form-group {
       margin-bottom: 18px;
     }
@@ -211,7 +208,6 @@
       margin-top: 6px;
     }
 
-    /* Buttons block */
     .buttons-group {
       display: flex;
       gap: 12px;
@@ -225,7 +221,6 @@
       font-style: italic;
     }
 
-    /* Loader */
     .loader {
       text-align: center;
       padding: 30px;
@@ -245,7 +240,6 @@
     <div id="loading" class="loader">Loading telemetry logs...</div>
 
     <div id="content" style="display: none;">
-      <!-- Diagnostic Log Table Card -->
       <div class="card">
         <h2 class="card-title">Panel Telemetry Log</h2>
         <div class="table-container">
@@ -261,13 +255,11 @@
               </tr>
             </thead>
             <tbody id="inverter-rows">
-              <!-- Dynamically populated rows -->
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Configurations thresholds settings card -->
       <div class="card">
         <h2 class="card-title">Diagnostics Thresholds</h2>
         
@@ -287,7 +279,6 @@
         </div>
       </div>
 
-      <!-- Action buttons -->
       <div class="buttons-group">
         <button class="homey-button-secondary" onclick="clearAlerts()">Clear Active Alerts</button>
         <button class="homey-button-primary-shadow-full" onclick="saveSettings()">Save Configuration</button>
@@ -296,7 +287,6 @@
   </div>
 
   <script type="text/javascript">
-    // Helper to request data from driver
     function loadData() {
       document.getElementById('loading').style.display = 'block';
       document.getElementById('content').style.display = 'none';
@@ -311,7 +301,6 @@
 
         document.getElementById('content').style.display = 'block';
 
-        // 1. Render rows
         const tbody = document.getElementById('inverter-rows');
         tbody.innerHTML = '';
 
@@ -349,7 +338,6 @@
           });
         }
 
-        // 2. Set settings values
         if (result.settings) {
           const threshold = result.settings.underperformanceThreshold || 15;
           document.getElementById('underperf-slider').value = threshold;
@@ -377,7 +365,7 @@
         if (err) {
           alert('Failed to save settings: ' + err.message);
         } else {
-          Homey.close(); // Close repair view upon saving successfully
+          Homey.close();
         }
       });
     }
@@ -390,13 +378,12 @@
           if (err) {
             alert('Failed to clear alerts: ' + err.message);
           } else {
-            loadData(); // Reload table data
+            loadData();
           }
         });
       }
     }
 
-    // Initialize
     onHomeyReady(function() {
       loadData();
     });

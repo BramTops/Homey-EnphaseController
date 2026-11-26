@@ -33,7 +33,6 @@
       padding: 8px;
     }
 
-    /* Logo Styling (Battery themed gradient, brand colour) */
     .logo-container {
       width: 52px;
       height: 52px;
@@ -52,7 +51,6 @@
       fill: #ffffff;
     }
 
-    /* Custom UI Component: Discovery Badge */
     .discovery-badge {
       display: none;
       background: rgba(0, 129, 255, 0.06);
@@ -90,7 +88,6 @@
       }
     }
 
-    /* Custom UI Component: Error Message */
     .error-msg {
       display: none;
       background: rgba(211, 47, 47, 0.04);
@@ -111,7 +108,6 @@
       }
     }
 
-    /* Warnings panel */
     .warning-container {
       display: none;
       text-align: left;
@@ -171,7 +167,6 @@
       line-height: 1.2;
     }
 
-    /* Success state styling */
     .success-container {
       display: none;
       text-align: center;
@@ -218,7 +213,6 @@
       }
     }
   
-    /* Reuse / migration panels */
     .info-note {
       font-size: 13px;
       line-height: 1.5;
@@ -293,11 +287,9 @@
 
   <div class="card">
 
-    <!-- Pairing Form -->
     <div id="form-container">
       <header class="homey-header">
         <div class="logo-container">
-          <!-- Battery SVG -->
           <svg viewBox="0 0 24 24">
             <path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4zM13 18h-2v-2h2v2zm0-4h-2V8h2v6z" />
           </svg>
@@ -349,7 +341,6 @@
       </form>
     </div>
 
-    <!-- Warnings Screen -->
     <div id="warning-container" class="warning-container">
       <header class="homey-header">
         <div class="logo-container"
@@ -382,7 +373,6 @@
       <button class="homey-button-secondary" onclick="showForm()" data-i18n="pair.start.btn_back">Go Back</button>
     </div>
 
-    <!-- Success Screen -->
     <div id="success-container" class="success-container">
       <div class="success-icon">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -401,7 +391,6 @@
   </div>
 
   <script type="text/javascript">
-    // Run translation immediately on load
     function translateUI(titleKey) {
       document.title = Homey.__(titleKey);
 
@@ -414,10 +403,9 @@
       });
     }
 
-    // State shared by the helpers below. The view never holds a saved password: it only knows that one exists
-    // (reuse.hasPassword) and asks the backend to reuse it (reuse_saved) when the password field stays empty.
-    var reuse = null;          // last findPairedGateway reply for the current serial
-    var lastLookupSerial = ''; // avoids duplicate lookups
+    // View never holds a saved password; when empty, reuse_saved tells the backend to use the stored one.
+    var reuse = null;
+    var lastLookupSerial = '';
     var serialFromGateway = false;
 
     function setNote(id, key, cls, tokens) {
@@ -497,7 +485,6 @@
       return !!(reuse && reuse.hasPassword && reuse.email && reuse.email.toLowerCase() === email);
     }
 
-    // Ask the backend what can be reused for this serial (non-secret info only).
     function lookupSaved() {
       var serial = document.getElementById('serial').value.trim();
       if (!isValidSerial(serial) || serial === lastLookupSerial) return;
@@ -552,7 +539,6 @@
       };
     }
 
-    // Validate the form. A saved password may stay empty when the backend can reuse it (reuse_saved).
     function validateForm(data) {
       var useSaved = !data.password && canReuseSaved();
       if (!data.user_email || (!data.password && !useSaved) || !data.envoy_serial || !data.envoy_ip) {
@@ -567,7 +553,6 @@
       return data;
     }
 
-    // Manual choice between several paired gateways (non-secret serial/IP pairs from the backend).
     var candidateList = [];
     function chooseGateway(serial) {
       var picked = candidateList.filter(function (c) { return c.serial === serial; })[0];
@@ -593,7 +578,6 @@
       document.getElementById('chooser-group').style.display = 'block';
     }
 
-    // Auto-detect IP and serial from the driver when the view loads
     function startDiscovery() {
       Homey.emit('get_discovered_ip', {}, function (err, result) {
         if (!err && result) {
@@ -619,7 +603,6 @@
         }
       });
 
-      // Listen for dynamic discovery updates from the backend in real-time
       Homey.on('discovery_update', function (result) {
         if (!result) return;
         applyDiscovery(result, true);
@@ -630,7 +613,6 @@
     translateUI('pair.start.title_battery');
     startDiscovery();
 
-    // Nothing extra to track per gateway lookup for the battery driver (no legacy conflict rule).
     function onLookupResult(result) {}
 
     function submitPairing() {
@@ -651,7 +633,6 @@
 
         if (result && result.success) {
           var warnings = [];
-          // Battery detection (read-only). Neither warning blocks pairing.
           var batteryWarning = result.battery ? result.battery.warning : 'unknown';
           if (batteryWarning === 'none') {
             warnings.push(Homey.__('pair.start.warning_no_battery'));
@@ -660,7 +641,6 @@
           }
 
           if (warnings.length > 0) {
-            // Show warnings screen
             document.getElementById('form-container').style.display = 'none';
             document.getElementById('success-container').style.display = 'none';
             document.getElementById('warning-container').style.display = 'block';
@@ -674,7 +654,6 @@
               listEl.appendChild(div);
             });
           } else {
-            // Directly show success screen
             showSuccessScreen();
           }
         }
@@ -694,7 +673,6 @@
     }
 
     function finishPairing() {
-      // Trigger default list_devices page to register the device in Homey
       Homey.nextView();
     }
   </script>

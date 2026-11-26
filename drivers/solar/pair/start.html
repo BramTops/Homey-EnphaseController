@@ -33,7 +33,6 @@
       padding: 8px;
     }
 
-    /* Logo Styling */
     .logo-container {
       width: 52px;
       height: 52px;
@@ -52,7 +51,6 @@
       fill: #ffffff;
     }
 
-    /* Custom UI Component: Discovery Badge */
     .discovery-badge {
       display: none;
       background: rgba(0, 129, 255, 0.06);
@@ -90,7 +88,6 @@
       }
     }
 
-    /* Custom UI Component: Error Message */
     .error-msg {
       display: none;
       background: rgba(211, 47, 47, 0.04);
@@ -111,7 +108,6 @@
       }
     }
 
-    /* Success state styling */
     .success-container {
       display: none;
       text-align: center;
@@ -209,7 +205,6 @@
       }
     }
   
-    /* Reuse / migration panels */
     .info-note {
       font-size: 13px;
       line-height: 1.5;
@@ -285,11 +280,9 @@
 
   <div class="card">
 
-    <!-- Pairing Form -->
     <div id="form-container">
       <header class="homey-header">
         <div class="logo-container">
-          <!-- Solar SVG -->
           <svg viewBox="0 0 24 24">
             <path
               d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1V3c0-.55.45-1 1-1zm0 14c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1v-2c0-.55.45-1 1-1zM5.27 6.68c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0L5.27 8.09c-.39-.39-.39-1.03 0-1.41zm10.64 10.64c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0l-1.41-1.41c-.39-.39-.39-1.03 0-1.41zM2 12c0-.55.45-1 1-1h2c0 .55-.45 1-1 1s-1-.45-1-1zm14 0c0-.55.45-1 1-1h2c.55 0 1 .45 1 1s-.45 1-1 1h-2c-.55 0-1-.45-1-1zM6.68 18.73c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.03.39-1.41 0zM17.32 5.27c.39.39.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0s-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.03-.39 1.41 0z" />
@@ -341,7 +334,6 @@
       </form>
     </div>
 
-    <!-- Blocked: old Envoy/Solar device on the same gateway. Pairing resumes after it was removed. -->
     <div id="blocked-container" class="blocked-container">
       <div class="blocked-box">
         <h3 data-i18n="pair.migration.blocked_title">Older Enphase device found</h3>
@@ -363,7 +355,6 @@
       <button class="homey-button-secondary" onclick="showForm()" data-i18n="pair.start.btn_back">Go Back</button>
     </div>
 
-    <!-- Success Screen -->
     <div id="success-container" class="success-container">
       <div class="success-icon">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -386,7 +377,6 @@
   </div>
 
   <script type="text/javascript">
-    // Run translation immediately on load
     function translateUI(titleKey) {
       document.title = Homey.__(titleKey);
 
@@ -399,10 +389,9 @@
       });
     }
 
-    // State shared by the helpers below. The view never holds a saved password: it only knows that one exists
-    // (reuse.hasPassword) and asks the backend to reuse it (reuse_saved) when the password field stays empty.
-    var reuse = null;          // last findPairedGateway reply for the current serial
-    var lastLookupSerial = ''; // avoids duplicate lookups
+    // View never holds a saved password; when empty, reuse_saved tells the backend to use the stored one.
+    var reuse = null;
+    var lastLookupSerial = '';
     var serialFromGateway = false;
 
     function setNote(id, key, cls, tokens) {
@@ -482,7 +471,6 @@
       return !!(reuse && reuse.hasPassword && reuse.email && reuse.email.toLowerCase() === email);
     }
 
-    // Ask the backend what can be reused for this serial (non-secret info only).
     function lookupSaved() {
       var serial = document.getElementById('serial').value.trim();
       if (!isValidSerial(serial) || serial === lastLookupSerial) return;
@@ -537,7 +525,6 @@
       };
     }
 
-    // Validate the form. A saved password may stay empty when the backend can reuse it (reuse_saved).
     function validateForm(data) {
       var useSaved = !data.password && canReuseSaved();
       if (!data.user_email || (!data.password && !useSaved) || !data.envoy_serial || !data.envoy_ip) {
@@ -552,7 +539,6 @@
       return data;
     }
 
-    // Manual choice between several paired gateways (non-secret serial/IP pairs from the backend).
     var candidateList = [];
     function chooseGateway(serial) {
       var picked = candidateList.filter(function (c) { return c.serial === serial; })[0];
@@ -578,7 +564,6 @@
       document.getElementById('chooser-group').style.display = 'block';
     }
 
-    // Auto-detect IP and serial from the driver when the view loads
     function startDiscovery() {
       Homey.emit('get_discovered_ip', {}, function (err, result) {
         if (!err && result) {
@@ -604,7 +589,6 @@
         }
       });
 
-      // Listen for dynamic discovery updates from the backend in real-time
       Homey.on('discovery_update', function (result) {
         if (!result) return;
         applyDiscovery(result, true);
@@ -615,7 +599,6 @@
     translateUI('pair.start.title_solar');
     startDiscovery();
 
-    // Called with every findPairedGateway reply: an old solar device on this serial blocks pairing.
     function onLookupResult(result) {
       if (result.blocked === 'legacy_solar') {
         showBlocked(result.snapshotExists);
@@ -671,10 +654,8 @@
       var data = validateForm(collectForm());
       if (!data) return;
 
-      // Show loading overlay
       Homey.showLoadingOverlay();
 
-      // Emit login credentials to driver.js
       Homey.emit('login', data, function (err, result) {
         Homey.hideLoadingOverlay();
 
@@ -692,7 +673,6 @@
         }
 
         if (result && result.success) {
-          // Transition to success screen
           document.getElementById('form-container').style.display = 'none';
           document.getElementById('success-container').style.display = 'block';
 
@@ -707,7 +687,6 @@
             descContainer.innerText = Homey.__('pair.start.desc_owner');
           }
 
-          // Unwired production meter found at pairing: the device setting was preset, tell the user once
           var meterNotice = document.getElementById('meter-notice');
           if (result.productionMeterIgnored) {
             meterNotice.innerText = Homey.__('pair.start.notice_production_meter_ignored');
@@ -720,7 +699,6 @@
     }
 
     function finishPairing() {
-      // Trigger default list_devices page to register the device in Homey
       Homey.nextView();
     }
   </script>

@@ -6,20 +6,11 @@ const PairingHelper = require('../../lib/PairingHelper');
 
 class InvertersDriver extends Homey.Driver {
 
-  /**
-   * onInit is called when the driver is initialized.
-   */
   async onInit() {
     this.log('Enphase Inverters Driver has been initialized');
-
-    // Register autocomplete listeners for flow cards
     this.registerFlowAutocompleteListeners();
   }
 
-  /**
-   * onPair is called when a user pairs a new Enphase Inverters device.
-   * @param {Homey.PairSession} session - The pairing session
-   */
   async onPair(session) {
     PairingHelper.setupPairingSession(this, session, {
       deviceNameKey: 'driver.inverters.name',
@@ -28,11 +19,7 @@ class InvertersDriver extends Homey.Driver {
     });
   }
 
-  /**
-   * Register autocomplete listeners for card arguments.
-   */
   registerFlowAutocompleteListeners() {
-    // 1. Trigger Card: inverter_power_changed
     try {
       const powerChangedTrigger = this.homey.flow.getDeviceTriggerCard('inverter_power_changed');
       if (powerChangedTrigger) {
@@ -44,7 +31,6 @@ class InvertersDriver extends Homey.Driver {
       this.error('Failed to register autocomplete for inverter_power_changed:', err.message);
     }
 
-    // 2. Action Card: clear_inverter_alert
     try {
       const clearAlertAction = this.homey.flow.getActionCard('clear_inverter_alert');
       if (clearAlertAction) {
@@ -69,7 +55,6 @@ class InvertersDriver extends Homey.Driver {
       this.error('Failed to register clear_inverter_alert flow:', err.message);
     }
 
-    // 3. Action Card: clear_all_alerts
     try {
       const clearAllAlertsAction = this.homey.flow.getActionCard('clear_all_alerts');
       if (clearAllAlertsAction) {
@@ -87,12 +72,6 @@ class InvertersDriver extends Homey.Driver {
     }
   }
 
-  /**
-   * Helper to resolve autocomplete list of inverters from device store.
-   * @param {string} query
-   * @param {Homey.Device} device
-   * @returns {Promise<Array<Object>>}
-   */
   async resolveAutocompleteInverters(query, device) {
     if (!device) return [];
 
@@ -111,15 +90,9 @@ class InvertersDriver extends Homey.Driver {
     return list.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
   }
 
-  /**
-   * onRepair is called when a user repairs an Enphase Inverters device.
-   * @param {Homey.PairSession} session - The repair session
-   * @param {Homey.Device} device - The device instance being repaired
-   */
   async onRepair(session, device) {
     this.log(`Repair session started for: ${device.getName()}`);
 
-    // Handler to retrieve current inverters and alert threshold settings
     session.setHandler('get_repair_data', async () => {
       const settings = device.getSettings();
       const serials = device.getStoreValue('inverters') || [];
@@ -128,10 +101,8 @@ class InvertersDriver extends Homey.Driver {
 
       const list = serials.map((serial, idx) => {
         const data = invertersState[serial] || {};
-        // Find if there is any active alert for this serial
         const activeAlert = Object.values(activeAlerts).find((a) => a.serial === serial) || null;
 
-        // Resolve localized alert details if any
         let alertDetails = null;
         if (activeAlert) {
           alertDetails = {
@@ -169,7 +140,6 @@ class InvertersDriver extends Homey.Driver {
       };
     });
 
-    // Handler to save modified settings
     session.setHandler('save_settings', async (data) => {
       const { underperformanceThreshold, staleTimeout } = data;
       this.log(`Saving thresholds: Underperformance=${underperformanceThreshold}%, StaleTimeout=${staleTimeout}s`);
@@ -182,7 +152,6 @@ class InvertersDriver extends Homey.Driver {
       return { success: true };
     });
 
-    // Handler to clear all active alerts manually
     session.setHandler('clear_alerts', async () => {
       this.log(`Clearing all active alerts for ${device.getName()} via repair UI...`);
       await device.clearAllAlerts();

@@ -8,17 +8,10 @@ const EnvoyApi = require('../../lib/EnvoyApi');
 
 class GridDriver extends Homey.Driver {
 
-  /**
-   * onInit is called when the driver is initialized.
-   */
   async onInit() {
     this.log('Enphase Grid Driver has been initialized');
   }
 
-  /**
-   * onPair is called when a user pairs a new Enphase Grid device.
-   * @param {Homey.PairSession} session - The pairing session
-   */
   async onPair(session) {
     PairingHelper.setupPairingSession(this, session, {
       deviceNameKey: 'driver.grid.name',
@@ -29,15 +22,9 @@ class GridDriver extends Homey.Driver {
     });
   }
 
-  /**
-   * onRepair is called when a user repairs an Enphase Grid device.
-   * @param {Homey.PairSession} session - The repair session
-   * @param {Homey.Device} device - The device instance being repaired
-   */
   async onRepair(session, device) {
     this.log(`Repair session started for: ${device.getName()}`);
 
-    // Register active mDNS discovery listener for real-time frontend updates
     const discoveryStrategy = this.getDiscoveryStrategy();
     let discoveryResultListener = null;
 
@@ -61,10 +48,8 @@ class GridDriver extends Homey.Driver {
       }
     });
 
-    // Serial read from the gateway at the entered IP (validated as 12 digits)
     PairingHelper.registerGetSerialHandler(this, session);
 
-    // Handler to get current settings for the device
     session.setHandler('get_current_settings', async () => {
       const settings = device.getSettings();
       return {
@@ -75,7 +60,6 @@ class GridDriver extends Homey.Driver {
       };
     });
 
-    // Handler to send the auto-discovered parameters to the HTML view
     session.setHandler('get_discovered_ip', async () => {
       this.log('Performing auto-detection for Envoy IP during repair...');
       let discoveredIp = '';
@@ -101,7 +85,6 @@ class GridDriver extends Homey.Driver {
         }
       }
 
-      // Fallback: If not found via built-in discovery, run direct mDNS scan
       if (!discoveredIp && !discoveredSerial) {
         const directResult = await PairingHelper.scanMdnsDirect(this.log.bind(this), this.error.bind(this), this.homey);
         if (directResult) {
@@ -116,7 +99,6 @@ class GridDriver extends Homey.Driver {
       };
     });
 
-    // Handler to authenticate and verify credentials
     session.setHandler('login_repair', async (data) => {
       const {
         user_email: userEmail,
@@ -171,7 +153,6 @@ class GridDriver extends Homey.Driver {
       }
     });
 
-    // Handler to save the validated settings back to the device
     session.setHandler('save_repair_settings', async (data) => {
       const {
         user_email: userEmail,
@@ -182,13 +163,10 @@ class GridDriver extends Homey.Driver {
 
       this.log(`Saving repaired settings for Enphase Grid: ${device.getName()}`);
 
-      // Update global cached settings
       await this.homey.settings.set('user_email', userEmail);
       await this.homey.settings.set('password', password);
 
-      // device.setSettings() does not trigger device.onSettings(), so run the same settings handling explicitly:
-      // validation, token store refresh and re-registration under a changed serial.
-      // A rejected change must not stay saved while the runtime keeps using the old settings: roll back on failure.
+      // device.setSettings() does not trigger device.onSettings(); roll back if validation fails.
       const previous = device.getSettings();
       await device.setSettings({
         user_email: userEmail,

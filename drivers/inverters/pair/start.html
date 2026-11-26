@@ -33,7 +33,6 @@
       padding: 8px;
     }
 
-    /* Logo Styling */
     .logo-container {
       width: 52px;
       height: 52px;
@@ -52,7 +51,6 @@
       fill: #ffffff;
     }
 
-    /* Custom UI Component: Discovery Badge */
     .discovery-badge {
       display: none;
       background: rgba(0, 129, 255, 0.06);
@@ -90,7 +88,6 @@
       }
     }
 
-    /* Custom UI Component: Error Message */
     .error-msg {
       display: none;
       background: rgba(211, 47, 47, 0.04);
@@ -111,7 +108,6 @@
       }
     }
 
-    /* Success state styling */
     .success-container {
       display: none;
       text-align: center;
@@ -208,11 +204,9 @@
 
   <div class="card">
 
-    <!-- Pairing Form -->
     <div id="form-container">
       <header class="homey-header">
         <div class="logo-container">
-          <!-- Solar SVG -->
           <svg viewBox="0 0 24 24">
             <path
               d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1V3c0-.55.45-1 1-1zm0 14c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1v-2c0-.55.45-1 1-1zM5.27 6.68c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0L5.27 8.09c-.39-.39-.39-1.03 0-1.41zm10.64 10.64c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0l-1.41-1.41c-.39-.39-.39-1.03 0-1.41zM2 12c0-.55.45-1 1-1h2c0 .55-.45 1-1 1s-1-.45-1-1zm14 0c0-.55.45-1 1-1h2c.55 0 1 .45 1 1s-.45 1-1 1h-2c-.55 0-1-.45-1-1zM6.68 18.73c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.03.39-1.41 0zM17.32 5.27c.39.39.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0s-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.03-.39 1.41 0z" />
@@ -258,7 +252,6 @@
       </form>
     </div>
 
-    <!-- Success Screen -->
     <div id="success-container" class="success-container">
       <div class="success-icon">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -280,28 +273,22 @@
   </div>
 
   <script type="text/javascript">
-    // Run translation immediately on load
     function translateUI() {
-      // Set window title
       document.title = Homey.__('pair.start.title_inverters');
 
-      // Search all elements with data-i18n and replace content
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
         const key = el.getAttribute('data-i18n');
         el.textContent = Homey.__(key);
       });
 
-      // Search all elements with data-i18n-placeholder and replace placeholder
       document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
         const key = el.getAttribute('data-i18n-placeholder');
         el.placeholder = Homey.__(key);
       });
     }
 
-    // Execute translation
     translateUI();
 
-    // Auto-detect IP and Serial from the driver when the view loads
     Homey.emit('get_discovered_ip', {}, function (err, result) {
       const ipNoteEl = document.getElementById('ip-note');
       const serialNoteEl = document.getElementById('serial-note');
@@ -340,7 +327,6 @@
       }
     });
 
-    // Try to pre-fill from cached credentials
     Homey.emit('get_cached_credentials', {}, function (err, result) {
       if (!err && result) {
         if (result.user_email) {
@@ -352,7 +338,6 @@
       }
     });
 
-    // Listen for dynamic discovery updates from the backend in real-time
     Homey.on('discovery_update', function (result) {
       if (result) {
         const ipNoteEl = document.getElementById('ip-note');
@@ -360,7 +345,6 @@
         const ipInput = document.getElementById('ip');
         const serialInput = document.getElementById('serial');
 
-        // Only auto-fill if the input field is currently empty (user hasn't typed yet)
         if (result.ip && (!ipInput.value || ipInput.value.trim() === '')) {
           ipInput.value = result.ip;
           ipNoteEl.textContent = Homey.__('pair.start.ip_auto_detected');
@@ -376,7 +360,6 @@
     });
 
     function submitPairing() {
-      // Clear previous error
       const errorMsg = document.getElementById('error-msg');
       errorMsg.style.display = 'none';
       errorMsg.innerText = '';
@@ -396,7 +379,6 @@
         return;
       }
 
-      // Show loading overlay
       Homey.showLoadingOverlay();
 
       const data = {
@@ -406,7 +388,6 @@
         envoy_ip: ip
       };
 
-      // Emit login credentials to driver.js
       Homey.emit('login', data, function (err, result) {
         Homey.hideLoadingOverlay();
 
@@ -416,7 +397,6 @@
         }
 
         if (result && result.success) {
-          // Transition to success screen
           document.getElementById('form-container').style.display = 'none';
           document.getElementById('success-container').style.display = 'block';
 
@@ -441,7 +421,6 @@
     }
 
     function finishPairing() {
-      // Trigger default list_devices page to register the device in Homey
       Homey.nextView();
     }
   </script>

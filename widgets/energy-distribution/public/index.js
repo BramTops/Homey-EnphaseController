@@ -19,33 +19,27 @@ function onHomeyReady(Homey) {
   // Own strings first, then the ones shared with the Energy flow widget (node names, states, messages).
   const KEY_PREFIXES = ['widget.energy_distribution.', 'widget.energy_flow.'];
 
-  // --- Tunables -------------------------------------------------------------
-  // Exponent < 1 compresses the scale so changes at the low end move the visuals more than the same change at the high
-  // end. Particles use it exactly like the Energy flow widget; the absolute scale uses it for the diagram's total height
-  // only (inside the diagram widths stay linear, so ribbons add up).
+  // Exponent < 1 compresses the scale for low-end visibility; inside the diagram widths stay linear so ribbons add up.
   const SCALE_EXP = 0.7;
   const MAX_PARTICLES_PER_EDGE = 40;
   const MAX_PARTICLES_TOTAL = 120;
-  const MIN_FILL = 0.07; // absolute scale: smallest share of the height the diagram uses
-  const MIN_RIBBON_PX = 2; // a small flow next to a large one stays visible
-  const MIN_FRAME_MS = 33; // ~30 fps is plenty for a dashboard widget
-  const TICK_MS = 5000; // view validity / theme re-evaluation while visible
-  // A view is re-fetched when its validUntil passes (the app then judges staleness anew). Should that fail, every
-  // reading counts as outdated this long after validUntil (the app stopped answering).
+  const MIN_FILL = 0.07;
+  const MIN_RIBBON_PX = 2; // keeps small flows visible next to large ones
+  const MIN_FRAME_MS = 33; // ~30 fps cap
+  const TICK_MS = 5000;
+  // Re-fetch when validUntil passes; if that fails, treat everything as outdated after EXPIRY_GRACE_MS.
   const EXPIRY_GRACE_MS = 15000;
-  const DUE_DELAY_MS = 250;
+  const DUE_DELAY_MS = 250; // re-fetch just after validUntil, so the app sees the reading as stale
   const READY_TIMEOUT_MS = 8000;
-  // Visuals ease toward each new reading (critically damped) instead of jumping; ~95% settled after 3 * tau.
   const TWEEN_TAU_S = 0.7;
 
-  // Fixed vertical order per side, so nodes never swap places. Battery and grid share rows on both sides.
+  // Fixed vertical order per side so nodes never swap places.
   const LEFT = ['solar', 'battery', 'grid'];
   const RIGHT = ['home', 'battery', 'grid'];
   const READING_IDS = {
     solar: 'solarW', grid: 'gridW', home: 'homeW', battery: 'batteryW',
   };
 
-  // English fallbacks, used only if the locale lookup does not resolve a key.
   const FALLBACK = {
     number_locale: 'en-GB',
     'node.solar': 'Solar',
@@ -85,8 +79,6 @@ function onHomeyReady(Homey) {
     return FALLBACK[key] || key;
   }
 
-  // User-tunable visuals (widget settings; see widget.compose.json). Shared ids mean the same as in the Energy flow
-  // widget; trackOpacity is the ribbon opacity here.
   const config = {
     scale: 'relative',
     labels: 'outside',
@@ -116,7 +108,6 @@ function onHomeyReady(Homey) {
     } catch (e) { /* keep current values */ }
   }
 
-  // --- DOM ------------------------------------------------------------------
   const app = document.getElementById('app');
   const canvas = document.getElementById('flow-canvas');
   const ctx = canvas.getContext('2d');
@@ -132,27 +123,23 @@ function onHomeyReady(Homey) {
   swatch.height = 1;
   const swatchCtx = swatch.getContext('2d', { willReadFrequently: true });
 
-  // --- State ----------------------------------------------------------------
   let W = 0;
   let H = 0;
   let colors = null;
   let fontFamily = 'sans-serif';
   let dark = false;
-  // "from>to" -> { from, to, w, a, speed, lineWidth, lf, tgt: { w, a, speed, lineWidth }, particles }
-  // w/a/speed/lineWidth are the eased values being drawn; `tgt` holds where they are heading.
-  // Particles carry their own fade `a` (and `dying` while fading out) so counts change without popping.
   const flowState = {};
-  const nodeState = { L: {}, R: {} }; // side -> id -> { a, tgt } (presence fade, so gaps open and close smoothly)
-  const shown = { power: {}, soc: { cur: null, tgt: null } }; // eased label readings: id -> { cur, tgt }
-  let primed = false; // false until the first model after (re)entering the flow view: that one is drawn without easing
-  let settling = false; // true while any eased value has not reached its target
+  const nodeState = { L: {}, R: {} };
+  const shown = { power: {}, soc: { cur: null, tgt: null } };
+  let primed = false; // first model after entering flow view draws without easing
+  let settling = false;
   let labelCache = { key: '', width: 0 };
 
-  let gateways = null; // null until the first successful /gateways answer
+  let gateways = null;
   let gatewaysFailed = false;
   let selected = null;
-  const latest = {}; // serial -> { view, perf, lag } (newest widget view per serial)
-  let stateProblem = null; // 'unavailable' when the last /state call failed
+  const latest = {};
+  let stateProblem = null;
   let model = null;
   let viewMode = 'loading';
 
@@ -166,7 +153,6 @@ function onHomeyReady(Homey) {
     });
   } catch (e) { /* older webview */ }
 
-  // --- Storage (selected serial only; never credentials) --------------------
   let memorySerial = null;
   function storageKey() {
     let id = 'default';
@@ -189,7 +175,6 @@ function onHomeyReady(Homey) {
     } catch (e) { /* keep in memory */ }
   }
 
-  // --- Formatting (same as the Energy flow widget) --------------------------
   function makeFormats() {
     let locale = tr('number_locale');
     try {
@@ -207,7 +192,6 @@ function onHomeyReady(Homey) {
       price: nf({ minimumFractionDigits: 2, maximumFractionDigits: 3 }),
     };
   }
-  // Split into the number and its unit so the drawn text can de-emphasise the unit: { value: '1,2', unit: 'kW' }.
   function formatPower(w) {
     const abs = Math.abs(w);
     if (abs >= 1000) {
@@ -217,7 +201,6 @@ function onHomeyReady(Homey) {
     }
     return { value: numberFormats.w.format(Math.round(abs)), unit: 'W' };
   }
-  // Split at the decimal separator so the drawn text can emphasise the decimals: { head: '€ 0,', decimals: '24' }.
   function formatPrice(price) {
     const parts = numberFormats.price.formatToParts(price);
     const at = parts.findIndex((p) => p.type === 'fraction');
@@ -225,7 +208,6 @@ function onHomeyReady(Homey) {
     if (at < 0) return { head: `€ ${join(parts)}`, decimals: '' };
     return { head: `€ ${join(parts.slice(0, at))}`, decimals: join(parts.slice(at)) };
   }
-  // Split into the number and the percent sign (with any locale spacing): { value: '80', unit: '%' }.
   function formatSoc(soc) {
     const parts = numberFormats.pct.formatToParts(Math.max(0, Math.min(100, soc)) / 100);
     const at = parts.findIndex((p) => p.type === 'percentSign');
@@ -234,7 +216,6 @@ function onHomeyReady(Homey) {
     return { value: join(parts.slice(0, at)), unit: join(parts.slice(at)) };
   }
 
-  // --- Colour / theme -------------------------------------------------------
   // Any CSS colour string -> [r, g, b] via a 1px canvas (handles every syntax the webview supports).
   function toRGB(css, dflt) {
     try {
@@ -288,25 +269,21 @@ function onHomeyReady(Homey) {
     scheduleFrame();
   }
 
-  // --- View judgement -------------------------------------------------------
   function num(v) {
     return typeof v === 'number' && Number.isFinite(v) ? v : null;
   }
-  // The app's clock as seen from here: the view's own time, plus how old it was on arrival, plus the time since.
+  // App clock as seen from here: view timestamp + arrival lag + elapsed local monotonic time.
   function serverNow(rx) {
     return rx.view.ts + rx.lag + (performance.now() - rx.perf);
   }
-  // validUntil passed: time to ask the app for a fresh view.
   function isDue(rx) {
     const until = num(rx.view.validUntil);
     return until !== null && serverNow(rx) >= until;
   }
-  // No fresh view arrived in time after validUntil: the app stopped answering, so nothing is current any more.
   function isExpired(rx) {
     const until = num(rx.view.validUntil);
     return until !== null && serverNow(rx) > until + EXPIRY_GRACE_MS;
   }
-  // One reading from the view: { status: 'ok' | 'stale' | 'unknown' | 'absent', value }.
   function readField(rx, name) {
     const r = rx.view.readings && rx.view.readings[name];
     if (!r || typeof r !== 'object') return { status: 'unknown', value: null };
@@ -317,11 +294,8 @@ function onHomeyReady(Homey) {
     return { status: r.status, value };
   }
 
-  // --- Model ----------------------------------------------------------------
   function buildModel(rx) {
     const { view } = rx;
-    // Flows are the app's allocation of the usable readings; the deadzone is this widget's display setting. Once the
-    // view has expired nothing is current, so nothing flows (and with no flows, no node is drawn).
     const flows = isExpired(rx) ? [] : (Array.isArray(view.flows) ? view.flows : [])
       .filter((f) => f && LEFT.includes(f.from) && RIGHT.includes(f.to) && f.from !== f.to
         && num(f.watts) !== null && f.watts > config.deadzoneW)
@@ -350,7 +324,6 @@ function onHomeyReady(Homey) {
     };
   }
 
-  // Same as the Energy flow widget: share of full-scale power, curved, 0 inside the deadzone.
   function loadFraction(watts) {
     const w = Math.min(Math.abs(watts), config.maxW);
     if (w < config.deadzoneW) return 0;
@@ -360,7 +333,6 @@ function onHomeyReady(Homey) {
     return a + (b - a) * t;
   }
 
-  // Sync flow, node and particle state with the model (keeps existing particles for continuity).
   function applyModel(m) {
     const snap = !primed; // first model in this view: draw it as is
     primed = true;
@@ -462,7 +434,6 @@ function onHomeyReady(Homey) {
     settling = false;
   }
 
-  // --- Easing ---------------------------------------------------------------
   function approach(obj, key, tgt, dt, eps) {
     const cur = obj[key];
     const omega = 2 / TWEEN_TAU_S;
@@ -480,8 +451,6 @@ function onHomeyReady(Homey) {
     return next;
   }
 
-  // Advance every eased value by dt seconds; sets `settling` while anything is still moving.
-  // Reduced motion snaps straight to the targets.
   function stepTweens(dt) {
     let moving = false;
     const ease = (obj, key, tgt, eps, min = -Infinity, max = Infinity) => {
@@ -520,7 +489,6 @@ function onHomeyReady(Homey) {
     });
   }
 
-  // --- Layout ---------------------------------------------------------------
   function fonts() {
     const narrow = W < 300;
     const value = narrow ? 13 : 15;
@@ -580,7 +548,6 @@ function onHomeyReady(Homey) {
     return width;
   }
 
-  // Node stacks and ribbon slots for the current (eased) state.
   function computeGeometry() {
     const f = fonts();
     const outside = config.labels === 'outside';
@@ -658,7 +625,6 @@ function onHomeyReady(Homey) {
     };
   }
 
-  // --- Rendering ------------------------------------------------------------
   function bezier(a, b, c, d, t) {
     const u = 1 - t;
     return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
@@ -837,7 +803,6 @@ function onHomeyReady(Homey) {
     drawEmpty(g);
   }
 
-  // --- Animation loop (visible + active flows only) -------------------------
   let rafId = 0;
   let lastFrame = 0;
 
@@ -845,7 +810,6 @@ function onHomeyReady(Homey) {
     return !document.hidden && !reducedMotion && viewMode === 'flow' && Object.keys(flowState).length > 0;
   }
 
-  // Keep drawing while particles move or eased values are still settling (the latter also applies with reduced motion).
   function needsFrames() {
     return isAnimating() || (!document.hidden && viewMode === 'flow' && settling);
   }
@@ -878,7 +842,6 @@ function onHomeyReady(Homey) {
     lastFrame = 0;
   }
 
-  // --- View / selection -----------------------------------------------------
   function eligibleGateways() {
     return (gateways || []).filter((g) => g.widgetEligible);
   }
@@ -972,7 +935,6 @@ function onHomeyReady(Homey) {
     checkDue();
   }
 
-  // Resolve the selected serial from the stored choice / single eligible gateway.
   function reconcileSelection() {
     if (gateways === null) return;
     if (!selected) {
@@ -1004,9 +966,7 @@ function onHomeyReady(Homey) {
     refresh();
   });
 
-  // --- Views ----------------------------------------------------------------
-  // Newer-or-equal views win; older ones (e.g. a slow initial fetch racing a realtime event)
-  // are discarded. `lag` is how old the view already was when we received it.
+  // Newer-or-equal views win; older ones (e.g. a slow initial fetch racing a realtime event) are discarded.
   function acceptView(view, lag) {
     if (!view || typeof view !== 'object' || typeof view.serial !== 'string') return false;
     if (num(view.ts) === null || !view.readings || typeof view.readings !== 'object') return false;
@@ -1071,7 +1031,6 @@ function onHomeyReady(Homey) {
       }));
   }
 
-  // --- Fetching -------------------------------------------------------------
   async function fetchState() {
     const serial = selected;
     if (!serial) return;
@@ -1156,7 +1115,6 @@ function onHomeyReady(Homey) {
     if (Date.now() - lastRefreshAt > 2000) refresh();
   }
 
-  // --- Lifecycle ------------------------------------------------------------
   let tickTimer = 0;
   function startTick() {
     if (tickTimer) return;

@@ -11,7 +11,6 @@ const SERIAL = '123456789012';
 const NOW = 1700000010000;
 const SECONDS = NOW / 1000;
 
-// A fully metered system (production + net + total CTs) with fresh readings: 2000 W solar, 500 W export, 1500 W home.
 function meteredSnapshot() {
   const m = new GatewayEnergyModel({ serial: SERIAL });
   m.setMetersConfig([
@@ -27,7 +26,6 @@ function meteredSnapshot() {
   return m.snapshot(NOW, { fastIntervalSeconds: 15 });
 }
 
-// A CT-free system with no battery: solar from the slow tier only, grid and home unknown.
 function ctFreeSnapshot(solarW = 1500) {
   const m = new GatewayEnergyModel({ serial: SERIAL });
   m.setMetersConfig(null, true, NOW);
@@ -40,7 +38,6 @@ function ctFreeSnapshot(solarW = 1500) {
   return m.snapshot(NOW, { fastIntervalSeconds: null });
 }
 
-// Hand-built snapshot: every given field fresh from `source` at NOW.
 function synthetic(values, { source = 'meters', battery = true, gridStatus = 'closed' } = {}) {
   const fields = {};
   const snap = {

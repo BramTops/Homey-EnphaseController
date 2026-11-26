@@ -18,7 +18,6 @@ const GridDevice = require('../drivers/grid/device');
 const InvertersDevice = require('../drivers/inverters/device');
 const EnphaseController = require('../app');
 
-/** Fake `this` for the device methods: an in-memory store and a call log. */
 function fakeDevice(initialStore = {}) {
   const store = { ...initialStore };
   const writes = [];

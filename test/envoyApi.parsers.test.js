@@ -26,7 +26,6 @@ function apiWith({ production, metersConfig = null, readings = null }) {
 
 const meter = (eid, measurementType, state = 'enabled') => ({ eid, measurementType, state });
 
-// Shape of /production.json on a metered gateway with production and consumption CTs
 const METERED_PRODUCTION = {
   production: [
     {
@@ -46,7 +45,6 @@ const METERED_PRODUCTION = {
   ],
 };
 
-// Gateway without CTs: only the inverters section
 const UNMETERED_PRODUCTION = {
   production: [{
     type: 'inverters', activeCount: 8, readingTime: NOW_S - 60, wNow: 1500, whLifetime: 4000000,

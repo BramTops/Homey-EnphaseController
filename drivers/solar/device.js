@@ -8,33 +8,25 @@ const Credentials = require('../../lib/accountCredentials');
 const { PhaseCapabilities, SOLAR_PHASE_GROUPS } = require('../../lib/phaseCapabilities');
 const { shouldLogAgain } = require('../../lib/helpers');
 
-// Declaration for the central polling manager: slow production telemetry plus the fast meter/production snapshot.
 const REGISTRATION = { telemetry: 'production', fast: true, sources: ['meters', 'production'] };
 
-// While blocked by a legacy solar device, re-check now and then so removing the old device frees this one
-// without an app restart.
+// While blocked by a legacy solar device, re-check periodically so removing the old device frees this one without a restart.
 const CONFLICT_RECHECK_MS = 5 * 60 * 1000;
 
-// After a transient failure to enumerate the legacy drivers (e.g. during app start), retry once soon, then fall back
-// to CONFLICT_RECHECK_MS.
+// After a transient failure enumerating legacy drivers (e.g. during app start), retry once soon before CONFLICT_RECHECK_MS.
 const CONFLICT_QUICK_RETRY_MS = 15 * 1000;
 
 class SolarDevice extends Homey.Device {
 
-  /**
-   * onInit is called when the device is initialized.
-   */
   async onInit() {
     this.log('Solar Device has been initialized');
 
-    // Retrieve settings
     const settings = this.getSettings();
 
-    // Retrieve stored store values and set class properties
     const initialToken = this.getStoreValue('enphase_token');
     this.isMaintainer = !!this.getStoreValue('is_maintainer');
-    // "Ignore production meter" (preset at pairing for gateways with a production meter but no CT clamps): the
-    // gateway then counts as unmetered, also before the first poll has updated the stored value.
+    // "Ignore production meter" (preset at pairing for gateways with a production meter but no CT clamps):
+    // gateway counts as unmetered even before the first poll updates the stored value.
     this.ignoreProductionMeter = !!settings.ignore_production_meter;
     this.isMetered = !!this.getStoreValue('is_metered') && !this.ignoreProductionMeter;
     this.productionLimiting = !!this.getStoreValue('production_limiting') && !this.ignoreProductionMeter;
@@ -43,7 +35,6 @@ class SolarDevice extends Homey.Device {
     this.log(`Initial role: ${this.isMaintainer ? 'Maintainer / Installer' : 'System Owner'}`);
     this.log(`Initial metered status: ${this.isMetered ? 'Metered' : 'Standard/Unmetered'}`);
 
-    // Check and add missing capabilities dynamically for older paired devices
     if (!this.hasCapability('measure_power')) {
       this.log('Adding missing capability: measure_power');
       await this.addCapability('measure_power').catch((err) => {
@@ -105,13 +96,9 @@ class SolarDevice extends Homey.Device {
       });
     }
 
-    // Initialize API Client
     this.initApi(settings, initialToken);
-
-    // Show the account in use in the settings form (pairing never stored it on the device).
     await Credentials.fillAccountEmail(this);
 
-    // Snapshot state (onEnphaseState is the sole writer of measure_power and last_update)
     this.registeredSerial = null;
     this.conflicted = false;
     this.unverified = false; // legacy conflict check failed transiently before any check succeeded: treated as blocked
@@ -128,32 +115,20 @@ class SolarDevice extends Homey.Device {
     this.lastState = null;
     this.phases = new PhaseCapabilities(this, SOLAR_PHASE_GROUPS, settings.phase_capabilities);
 
-    // Same-serial legacy solar device? Decide before any control capability/listener is enabled.
+    // Check same-serial legacy solar conflict before exposing any control capability/listener.
     await this.syncRegistration(settings.envoy_serial, { register: false });
 
-    // Initialize temporary cache for target power to resolve UI race conditions
+    // In-memory cache for target_power to avoid UI race conditions when switching mode right after changing power.
     this.tempTargetPower = this.getCapabilityValue('target_power') || null;
-
-    // Dynamically update PEL and onoff capabilities based on current role and metered status
     await this.ensurePelCapabilities();
-
-    // Initialize the failed poll timestamp tracker (kept for legacy support if needed)
     this.firstFailedPollTime = null;
-
-    // Register with App-level polling manager (skipped while a legacy solar device owns this gateway)
     await this.syncRegistration(settings.envoy_serial);
   }
 
-  /**
-   * onAdded is called after the user finished pairing this device: the migration snapshot has served its purpose.
-   */
   async onAdded() {
     await PairingHelper.discardGatewayMigration(this.homey, this.getSetting('envoy_serial'));
   }
 
-  /**
-   * onUninit is called when the device is removed or the app is stopped.
-   */
   async onUninit() {
     this.log('Solar Device is being uninitialized');
     this.destroyed = true;
@@ -161,9 +136,6 @@ class SolarDevice extends Homey.Device {
     this.unregisterFromApp();
   }
 
-  /**
-   * onDeleted is called when the user removes the device.
-   */
   async onDeleted() {
     this.destroyed = true;
     this.clearTimers();
@@ -193,20 +165,12 @@ class SolarDevice extends Homey.Device {
   }
 
   /**
-   * Decide whether this device may poll/control the gateway and (un)register accordingly.
-   * Conflict rule: a legacy `envoy`/`gateway` device on the same serial wins. Then this device does NOT register
-   * (or unregisters first) and flags itself unavailable with a migration message, so the core never flips it back.
-   * The old device is never touched. Recovery: remove the old device, then wait for the periodic re-check,
-   * restart the app, change any setting of this device, or run Repair.
+   * Conflict rule: a legacy `envoy`/`gateway` device on the same serial wins — this device stays unregistered and
+   * marks itself unavailable (never touching the old device). Recovery: remove the old device, then wait for the
+   * periodic re-check, restart the app, change any setting of this device, or run Repair.
    * Availability is core-owned while registered, so setAvailable/setUnavailable are only called while unregistered.
-   * A legacy driver that cannot be enumerated (transient error) is not treated as "no conflict": the previous state is
-   * kept (a working device is not unregistered) and the check is retried once after CONFLICT_QUICK_RETRY_MS, then at
-   * every periodic re-check. Before the first successful check the device stays unregistered and its controls stay
-   * blocked (`unverified`).
-   * @param {string} serial
-   * @param {Object} [opts]
-   * @param {boolean} [opts.register=true] - Register with the polling manager when there is no conflict
-   * @returns {Promise<boolean>} True when the conflict check itself succeeded
+   * Transient enumeration errors keep the previous state and retry once after CONFLICT_QUICK_RETRY_MS; before the
+   * first successful check the device stays unregistered and blocked (`unverified`).
    */
   async syncRegistration(serial, { register = true } = {}) {
     if (this.destroyed) return false;
@@ -283,19 +247,13 @@ class SolarDevice extends Homey.Device {
     return true;
   }
 
-  /** Control and probe actions are refused while a legacy solar device owns this gateway. */
   assertNotConflicted() {
     if (this.conflicted || this.unverified) {
       throw new Error(this.homey.__('driver.solar.error.legacy_conflict'));
     }
   }
 
-  /**
-   * Apply a gateway snapshot. Sole writer of measure_power and last_update.
-   * Calls may overlap (the core does not await devices serially), so the newest snapshot is applied in order and
-   * intermediate ones are dropped; per-field observation times reject late/older samples.
-   * @param {Object} state - State snapshot for this gateway serial
-   */
+  // Calls may overlap (the core does not await devices serially): coalesce so newest wins and intermediates drop.
   async onEnphaseState(state) {
     this.pendingState = state;
     if (this.stateApplying) return;
@@ -357,13 +315,9 @@ class SolarDevice extends Homey.Device {
     });
   }
 
-  /**
-   * Register the capability listener for the power switch (onoff).
-   * Ensures the listener is registered at most once to prevent duplicate callback registration errors.
-   * Remaps ON/OFF toggles on metered gateways to dynamic PEL commands. Reason (earlier maintainer finding,
-   * not Enphase-documented): powerForcedOff also opens the production contactor, which is believed to cut
-   * battery/contactor communications; a 0 W DPEL limit curtails the microinverters without that side effect.
-   */
+  // Remaps ON/OFF on metered gateways to DPEL commands. Earlier maintainer finding (not Enphase-documented):
+  // powerForcedOff opens the production contactor and cuts battery/contactor comms; a 0 W DPEL limit curtails
+  // microinverters without that side effect.
   registerOnoffListener() {
     if (this.onoffListenerRegistered) {
       return;
@@ -379,13 +333,11 @@ class SolarDevice extends Homey.Device {
 
       this.assertNotConflicted();
 
-      // Check Always on setting
       if (!value && this.getSetting('always_on')) {
         this.log('Cannot turn off device: "Always on" setting is enabled.');
         throw new Error(this.homey.__('driver.solar.error.always_on'));
       }
 
-      // Verify that this account is authorized to perform control actions
       if (!this.isMaintainer) {
         this.error('Permission denied: Account role is not Maintainer / Installer.');
         throw new Error(this.homey.__('driver.solar.error.no_maintainer'));
@@ -394,10 +346,7 @@ class SolarDevice extends Homey.Device {
       try {
         const usePel = this.isMetered && this.isMaintainer && this.productionLimiting;
         if (usePel) {
-          // Remap switch for metered gateways supporting dynamic limiting to dynamic PEL (see registerOnoffListener)
-          // Shuts down PV generation safely via microinverter curtailment (no full contactor block)
           if (value) {
-            // ON -> Disable limit override, restore Normal solar production
             await this.api.setDpelSettings({
               enable: false,
               export_limit: true,
@@ -406,7 +355,6 @@ class SolarDevice extends Homey.Device {
             await this.setCapabilityValue('target_power_mode', 'device').catch(this.error);
             this.log('Successfully remapped ON command to disable PEL (Normal solar production)');
           } else {
-            // OFF -> Enable limit at 0 W to halt PV production safely
             await this.api.setDpelSettings({
               enable: true,
               export_limit: false,
@@ -416,9 +364,6 @@ class SolarDevice extends Homey.Device {
             this.log('Successfully remapped OFF command to set PEL to No production (0 W)');
           }
         } else {
-          // Unmetered or unsupported PEL: Fallback to original powerForcedOff endpoint
-          // value = true -> Enable production -> powerForcedOff = false
-          // value = false -> Disable production -> powerForcedOff = true
           const forceOff = !value;
           await this.api.setPowerForcedOff(forceOff);
           this.log(`Successfully sent power production control command: powerForcedOff = ${forceOff}`);
@@ -432,11 +377,6 @@ class SolarDevice extends Homey.Device {
     this.onoffListenerRegistered = true;
   }
 
-  /**
-   * Register listeners for target_power and target_power_mode capabilities.
-   * This handles UI changes from Homey Pro, validating inputs, and calling the local Envoy client.
-   * Adds guard checks for role and metered status to prevent unauthorized writes.
-   */
   registerPelListeners() {
     if (this.pelListenersRegistered) {
       return;
@@ -455,13 +395,11 @@ class SolarDevice extends Homey.Device {
           throw new Error(this.homey.__('driver.solar.error.not_metered'));
         }
 
-        // Cache the latest value in-memory to prevent UI race conditions
         this.tempTargetPower = value;
 
         const mode = this.getCapabilityValue('target_power_mode') || 'device';
         if (mode === 'homey') {
           try {
-            // Write the production limit directly to the dynamic PEL settings endpoint
             await this.api.setDpelSettings({
               enable: true,
               export_limit: false,
@@ -484,7 +422,6 @@ class SolarDevice extends Homey.Device {
         this.log(`Target power mode changed in UI to: ${value}`);
         this.assertNotConflicted();
 
-        // Check Always on setting when attempting to stop production via PEL mode
         if (value === 'no_production' && this.getSetting('always_on')) {
           this.log('Cannot set mode to "no_production": "Always on" setting is enabled.');
           throw new Error(this.homey.__('driver.solar.error.always_on'));
@@ -499,7 +436,6 @@ class SolarDevice extends Homey.Device {
 
         try {
           if (value === 'homey') {
-            // Custom solar production: enable dynamic limit, target production (export_limit: false)
             const targetPower = typeof this.tempTargetPower === 'number'
               ? this.tempTargetPower
               : (this.getCapabilityValue('target_power') || 0);
@@ -511,8 +447,6 @@ class SolarDevice extends Homey.Device {
             await this.setCapabilityValue('onoff', true).catch(this.error);
             this.log(`Successfully enabled dynamic production limit with target: ${targetPower} W`);
           } else if (value === 'self_use') {
-            // Self-use only: enable dynamic limit, target grid export (export_limit: true)
-            // Reads the static offset from the user's advanced settings (pel_offset, defaults to 0)
             const settings = this.getSettings();
             const offset = typeof settings.pel_offset === 'number' ? settings.pel_offset : 0;
             await this.api.setDpelSettings({
@@ -523,8 +457,6 @@ class SolarDevice extends Homey.Device {
             await this.setCapabilityValue('onoff', true).catch(this.error);
             this.log(`Successfully enabled self-use mode (zero export) with offset: ${offset} W`);
           } else if (value === 'no_production') {
-            // No production: enable dynamic limit, target production (export_limit: false), limit to 0 W
-            // This is a safe alternative to setPowerForcedOff that keeps batteries functional
             await this.api.setDpelSettings({
               enable: true,
               export_limit: false,
@@ -533,7 +465,6 @@ class SolarDevice extends Homey.Device {
             await this.setCapabilityValue('onoff', false).catch(this.error);
             this.log('Successfully enabled dynamic limit (No production: 0 W).');
           } else {
-            // device mode (Normal solar production): disable dynamic PEL override
             await this.api.setDpelSettings({
               enable: false,
               export_limit: true,
@@ -552,14 +483,6 @@ class SolarDevice extends Homey.Device {
     this.pelListenersRegistered = true;
   }
 
-  /**
-   * Dynamically add or remove PEL capabilities (target_power, target_power_mode)
-   * and the onoff control switch depending on user role and metered status.
-   * This is called on device init, on central poll updates, and settings/role updates.
-   * Ensures that control capabilities are only exposed when they can physically function.
-   *
-   * @returns {Promise<void>}
-   */
   async ensurePelCapabilities() {
     // Control capabilities stay unexposed while a legacy solar device owns this gateway (syncRegistration calls this
     // again once the conflict is resolved or verified absent).
@@ -572,7 +495,6 @@ class SolarDevice extends Homey.Device {
     const currentProdLimiting = this.isMetered && this.isMaintainer && this.productionLimiting;
 
     if (this.isMaintainer) {
-      // 1. Maintainer: Always expose the standard onoff switch capability
       if (!this.hasCapability('onoff')) {
         this.log('Adding capability: onoff');
         await this.addCapability('onoff').catch((err) => {
@@ -581,7 +503,6 @@ class SolarDevice extends Homey.Device {
       }
       this.registerOnoffListener();
 
-      // 2. Expose Production Limiting capability if both isMetered and isMaintainer are true
       if (this.isMetered) {
         if (!this.hasCapability('production_limiting')) {
           this.log('Adding capability: production_limiting');
@@ -597,7 +518,6 @@ class SolarDevice extends Homey.Device {
         });
       }
 
-      // 3. Expose dynamic PEL capabilities only if production limiting is supported and active
       if (currentProdLimiting) {
         let addedAny = false;
         if (!this.hasCapability('target_power')) {
@@ -614,12 +534,10 @@ class SolarDevice extends Homey.Device {
           });
           addedAny = true;
         }
-        // Register listeners for target_power and target_power_mode capabilities
         if (addedAny || !this.pelListenersRegistered) {
           this.registerPelListeners();
         }
       } else {
-        // Remove PEL capabilities
         if (this.hasCapability('target_power')) {
           this.log('Removing capability: target_power');
           await this.removeCapability('target_power').catch((err) => {
@@ -635,7 +553,6 @@ class SolarDevice extends Homey.Device {
         this.pelListenersRegistered = false;
       }
     } else {
-      // Non-Maintainer: Remove all control switch, production limiting and limit capabilities (read-only mode)
       if (this.hasCapability('onoff')) {
         this.log('Removing capability: onoff (unauthorized role)');
         await this.removeCapability('onoff').catch((err) => {
@@ -665,14 +582,7 @@ class SolarDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Verify Envoy local PEL state matches the Homey target states.
-   * If a discrepancy is detected (e.g. Envoy reset via its hourly cloud sync), re-apply target settings.
-   * Only called on metered systems with active maintainer authentication.
-   *
-   * @param {Object} pelSettings - Polled settings from GET /ivp/ss/dpel
-   * @returns {Promise<void>}
-   */
+  // Re-apply Homey PEL targets if Envoy reset them via its hourly cloud sync.
   async checkForPelCloudOverride(pelSettings) {
     const currentProdLimiting = this.isMetered && this.isMaintainer && this.productionLimiting;
     if (!currentProdLimiting || !pelSettings) {
@@ -686,7 +596,6 @@ class SolarDevice extends Homey.Device {
       return;
     }
 
-    // Determine the expected configuration based on Homey capability state
     let expectedEnable = false;
     let expectedExportLimit = true;
     let expectedLimit = 0;
@@ -705,7 +614,6 @@ class SolarDevice extends Homey.Device {
       expectedExportLimit = false;
       expectedLimit = 0;
     } else {
-      // Normal production (device) has PEL disabled
       expectedEnable = false;
     }
 
@@ -715,7 +623,6 @@ class SolarDevice extends Homey.Device {
       ? pelSettings.dynamic_pel_settings.limit_value_W
       : 0;
 
-    // Detect discrepancy in enable state, limit target, or export vs production mapping
     if (
       expectedEnable !== currentEnable
       || (expectedEnable && (expectedExportLimit !== currentExportLimit || expectedLimit !== currentLimit))
@@ -739,12 +646,7 @@ class SolarDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Gateway network uplink from the app's slow tier (/home.json). `wifi_strength` exists only while the gateway is on
-   * Wi-Fi: added on the first Wi-Fi report, removed when the uplink turns out wired. Calls are serialized so
-   * overlapping reports cannot race the capability add/remove.
-   * @param {{wifi: boolean, signalPercent: number|null}} network
-   */
+  // Serialized so overlapping /home.json reports cannot race adding/removing wifi_strength.
   async onNetworkStatus(network) {
     this.networkChain = (this.networkChain || Promise.resolve()).then(async () => {
       if (this.destroyed || !network) return;
@@ -772,18 +674,9 @@ class SolarDevice extends Homey.Device {
     return this.networkChain;
   }
 
-  /**
-   * Update production telemetry received from the App orchestrator.
-   * This is called by the central orchestrator poll loop.
-   *
-   * @param {Object} prodData - Live production readings
-   * @param {boolean} powerForcedOff - True if production is disabled via setPowerForcedOff
-   * @param {Object} [pelSettings] - Live PEL configuration from Envoy
-   */
   async updateTelemetry(prodData, powerForcedOff, pelSettings = null) {
     this.log('Updating telemetry with data received from central poll...');
 
-    // Step 1: Cloud Override Check (only when not using dynamic production limiting)
     const currentProdLimiting = this.isMetered && this.isMaintainer && this.productionLimiting;
     if (!currentProdLimiting) {
       let productionEnabled = !powerForcedOff;
@@ -796,33 +689,20 @@ class SolarDevice extends Homey.Device {
       }
     }
 
-    // Step 2: Calculate daily energy production
     const currentDay = await this.homey.app.getLocalDayOfMonth();
     const energyToday = await this.calculateDailyEnergy(prodData, currentDay);
-
-    // Step 3: Update and save metered status if changed
     await this.updateMeteredStatus(prodData);
-
-    // Step 4: Dynamically update PEL and onoff capabilities based on metered status
     await this.ensurePelCapabilities();
-
-    // Step 5: Update device capability values
     await this.updateDeviceCapabilities(prodData, powerForcedOff, energyToday, pelSettings);
 
-    // Step 6: Verify and re-apply PEL settings if there's a cloud-sync discrepancy
     if (this.isMetered && pelSettings) {
       await this.checkForPelCloudOverride(pelSettings);
     }
   }
 
-  /**
-   * Check if Homey is manual OFF but Envoy is ON, and re-apply OFF command if so.
-   * The gateway syncs with Enphase Cloud at the top of every hour (observed) and the cloud default
-   * (production enabled) overwrites local forced-off, so the state is re-checked on every poll instead of trusted.
-   * Production can therefore resume for up to one poll interval after each hour change.
-   * @param {boolean} productionEnabled
-   * @returns {Promise<boolean>} True if command was overridden to OFF
-   */
+  // The gateway syncs with Enphase Cloud at the top of every hour (observed) and the cloud default
+  // (production enabled) overwrites local forced-off, so the state is re-checked on every poll.
+  // Production can therefore resume for up to one poll interval after each hour change.
   async checkForCloudOverride(productionEnabled) {
     const currentOnoffValue = this.hasCapability('onoff') ? this.getCapabilityValue('onoff') : null;
 
@@ -844,12 +724,6 @@ class SolarDevice extends Homey.Device {
     return false;
   }
 
-  /**
-   * Calculate Energy Today production based on lifetime value and daily reset.
-   * @param {Object} prodData
-   * @param {number} currentDay
-   * @returns {Promise<number|null>} Energy produced today in kWh, or null when the lifetime reading is skipped
-   */
   async calculateDailyEnergy(prodData, currentDay) {
     let todayDay = this.getStoreValue('today_day');
     let todayStartKwh = this.getStoreValue('today_start_kwh');
@@ -892,14 +766,6 @@ class SolarDevice extends Homey.Device {
     return energyToday;
   }
 
-  /**
-   * Update device capabilities inside Homey UI.
-   *
-   * @param {Object} prodData - Live production readings
-   * @param {boolean} powerForcedOff - True if unmetered contactor is forced off
-   * @param {number|null} energyToday - Calculated energy production today in kWh; null keeps both energy capabilities
-   * @param {Object} [pelSettings] - Live Dynamic PEL configuration
-   */
   async updateDeviceCapabilities(prodData, powerForcedOff, energyToday, pelSettings = null) {
     let productionEnabled = !powerForcedOff;
 
@@ -910,7 +776,6 @@ class SolarDevice extends Homey.Device {
       const isExport = !!pelSettings.dynamic_pel_settings.export_limit;
       const limit = pelSettings.dynamic_pel_settings.limit_value_W || 0;
 
-      // Map dynamic PEL state back to our custom capability values
       let mode = 'device';
       if (isEnabled) {
         if (isExport) {
@@ -965,16 +830,11 @@ class SolarDevice extends Homey.Device {
     await this.setCapabilityValue('metered_gateway', this.isMetered);
   }
 
-  /**
-   * Check and update metered status if it has changed.
-   * @param {Object} prodData
-   */
   async updateMeteredStatus(prodData) {
     if (this.isMetered !== prodData.isMetered) {
       this.isMetered = prodData.isMetered;
       await this.setStoreValue('is_metered', this.isMetered).catch(this.error);
 
-      // Re-evaluate production limiting support dynamically
       if (this.isMetered) {
         await this.testProductionLimitingSupport();
       } else {
@@ -984,20 +844,11 @@ class SolarDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Handle settings changes by the user in the Homey settings UI.
-   */
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     await this.applySettingsChange(newSettings, changedKeys, oldSettings);
   }
 
-  /**
-   * Apply changed settings: IP check, conflict pre-check, Always on, credential validation and the registration
-   * follow-up. Shared by onSettings and the repair flow, because device.setSettings() does not trigger onSettings.
-   * @param {Object} newSettings - The full new settings
-   * @param {string[]} changedKeys
-   * @param {Object} [oldSettings] - Settings before the change (defaults to the current ones)
-   */
+  // Shared by onSettings and the repair flow because device.setSettings() does not trigger onSettings.
   async applySettingsChange(newSettings, changedKeys, oldSettings = this.getSettings()) {
     this.log('Device settings were modified:', JSON.stringify(changedKeys));
 
@@ -1007,11 +858,10 @@ class SolarDevice extends Homey.Device {
     }
 
     // Conflict rule for the serial that is about to become active: a legacy solar device wins, and nothing below
-    // may write to the gateway. (Recovery from a conflict is handled by the follow-up after the settings applied.)
-    // If the legacy drivers cannot be checked, the change is refused rather than assumed conflict-free.
+    // may write to the gateway. Fails closed if the legacy drivers cannot be checked.
     let restoreSerial = null;
     if (changedKeys.includes('envoy_serial') && !this.conflicted) {
-      // Serial that was active before this change (the settings may already be persisted by the repair flow).
+      // Serial active before this change (settings may already be persisted by the repair flow).
       restoreSerial = this.registeredSerial || this.getSetting('envoy_serial');
       const checked = await this.syncRegistration(newSettings.envoy_serial, { register: false });
       if (!checked) {
@@ -1022,7 +872,7 @@ class SolarDevice extends Homey.Device {
     try {
       await this.applyValidatedSettings(newSettings, changedKeys, oldSettings);
     } catch (err) {
-      // The change is rejected (Homey reverts the settings): undo the pre-check's conflict state for the new serial.
+      // Change rejected (Homey reverts settings): undo the pre-check's conflict state for the new serial.
       if (restoreSerial && this.conflicted && !this.destroyed) {
         await this.syncRegistration(restoreSerial).catch(this.error);
       }
@@ -1030,14 +880,7 @@ class SolarDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Second half of applySettingsChange: Always on, credential validation and the registration follow-up.
-   * @param {Object} newSettings - The full new settings
-   * @param {string[]} changedKeys
-   * @param {Object} oldSettings - Settings before the change
-   */
   async applyValidatedSettings(newSettings, changedKeys, oldSettings) {
-    // Handle Always on setting change
     if (changedKeys.includes('always_on') && !this.conflicted) {
       this.log(`"Always on" setting changed to: ${newSettings.always_on}`);
       if (newSettings.always_on && this.isMaintainer) {
@@ -1067,8 +910,6 @@ class SolarDevice extends Homey.Device {
       }
     }
 
-    // A new password, another account or another gateway: validate with a fresh login, then re-instantiate the client.
-    // Empty credential fields mean "keep the saved account" (see lib/accountCredentials.js).
     const plan = Credentials.planCredentialChange(this.homey, oldSettings, newSettings, changedKeys);
     if (plan.missingPassword) {
       throw new Error(this.homey.__('driver.solar.error.password_required'));
@@ -1076,8 +917,7 @@ class SolarDevice extends Homey.Device {
     if (plan.login) {
       this.log('Re-initializing API client with updated settings...');
 
-      // Test the new settings by logging in using the newSettings IP directly.
-      // The stored token is only replaced after this succeeded, so a rejected change keeps the working token.
+      // The stored token is only replaced after this test login succeeds, so a rejected change keeps the working token.
       const tempApi = new EnvoyApi({
         log: (msg, ...args) => this.log(`[API Test] ${msg}`, ...args),
         userEmail: plan.userEmail,
@@ -1089,12 +929,10 @@ class SolarDevice extends Homey.Device {
       try {
         const token = await tempApi.fetchNewToken();
 
-        // Verify local connection and authenticate with Envoy using JWT
         this.log('Testing local connection and authentication with Envoy gateway...');
         await tempApi.getSessionCookie(token, true);
         this.log('Local connection and Envoy authentication verified successfully.');
 
-        // Decode the JWT to verify roles using the Envoy API helper method
         const tokenRoleResult = tempApi.evaluateTokenRole(token);
         const { isMaintainer } = tokenRoleResult;
         this.log('Settings role verification completed. Is Maintainer:', isMaintainer);
@@ -1102,20 +940,14 @@ class SolarDevice extends Homey.Device {
         this.isMaintainer = isMaintainer;
         await this.setStoreValue('is_maintainer', isMaintainer);
         await this.setStoreValue('enphase_token', token);
-        // Accepted new credentials become the saved account, which devices with empty credential fields use.
         if (plan.entered) await Credentials.saveAccount(this.homey, plan.userEmail, plan.password);
 
         this.initApi(newSettings, token);
-
-        // Perform test write for dynamic production limiting support
         await this.testProductionLimitingSupport();
-
-        // Dynamically update PEL and onoff capabilities based on the upgraded/downgraded role
         await this.ensurePelCapabilities();
 
         this.log('Settings validated successfully. Token and roles updated.');
 
-        // Trigger status poll immediately via app central coordinator
         this.homey.app.triggerImmediatePoll(newSettings.envoy_serial);
 
       } catch (err) {
@@ -1125,8 +957,7 @@ class SolarDevice extends Homey.Device {
       }
     }
 
-    // "Ignore production meter": the app scheduler reads the flag from this device, so the next poll switches the
-    // solar source (and with it the metered state, controls and energy baseline).
+    // The app scheduler reads this flag from the device, so the next poll switches source/metered/controls/baseline.
     if (changedKeys.includes('ignore_production_meter')) {
       this.ignoreProductionMeter = !!newSettings.ignore_production_meter;
       this.log(`"Ignore production meter" setting changed to: ${this.ignoreProductionMeter}`);
@@ -1135,15 +966,13 @@ class SolarDevice extends Homey.Device {
       }
     }
 
-    // "Per-phase values": add or remove the L1/L2/L3 capabilities right away, from the latest snapshot.
     if (changedKeys.includes('phase_capabilities')) {
       this.phases.setEnabled(newSettings.phase_capabilities);
       this.phases.update(this.lastState).catch(this.error);
     }
 
-    // Registration, conflict recovery and the requested update interval depend on the *applied* settings, which
-    // Homey only persists after this handler resolves. Follow up shortly after (any setting change also
-    // re-checks a standing legacy solar conflict).
+    // Homey persists new settings only after onSettings resolves, so poll until getSetting() reflects them.
+    // Any setting change also re-checks a standing legacy solar conflict.
     if (changedKeys.includes('poll_interval')) {
       this.pollChangePending = true;
     }
@@ -1155,12 +984,6 @@ class SolarDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Run syncRegistration/reconfigureDevice once the new settings are visible through getSetting().
-   * Polls every 500 ms (max 10 tries) for that, because onSettings runs before Homey persists the values.
-   * @param {{envoy_serial: string, poll_interval: number}} expected
-   * @param {number} [attempt=0]
-   */
   scheduleFollowUp(expected, attempt = 0) {
     if (this.destroyed) return;
     if (this.reconfigureTimer) {
@@ -1192,10 +1015,6 @@ class SolarDevice extends Homey.Device {
     this.pollChangePending = false;
   }
 
-  /**
-   * Update the account role dynamically (e.g. from token refresh or auto-downgrade threshold).
-   * @param {boolean} isMaintainer
-   */
   async updateRole(isMaintainer) {
     if (this.isMaintainer === isMaintainer) return;
 
@@ -1203,7 +1022,6 @@ class SolarDevice extends Homey.Device {
     this.isMaintainer = isMaintainer;
     await this.setStoreValue('is_maintainer', isMaintainer).catch(this.error);
 
-    // If role is upgraded to maintainer, check if production limiting is supported
     if (isMaintainer) {
       await this.testProductionLimitingSupport();
     } else {
@@ -1211,17 +1029,11 @@ class SolarDevice extends Homey.Device {
       await this.setStoreValue('production_limiting', false).catch(this.error);
     }
 
-    // Dynamically update capabilities based on the new role
     await this.ensurePelCapabilities();
 
     await this.setCapabilityValue('control_state', isMaintainer).catch(this.error);
   }
 
-  /**
-   * Test the local gateway's Dynamic PEL support and update store value.
-   * Only run if both isMetered and isMaintainer are true.
-   * @returns {Promise<boolean>} Result of the check
-   */
   async testProductionLimitingSupport() {
     // The test is a control write: never while a legacy solar device owns this gateway.
     if (this.conflicted || this.unverified) {
@@ -1236,10 +1048,8 @@ class SolarDevice extends Homey.Device {
 
     this.log('Testing local dynamic production limiting (DPEL) support on Gateway...');
     try {
-      // 1. Fetch current settings
       const originalSettings = await this.api.getDpelSettings();
 
-      // 2. Perform test write
       await this.api.setDpelSettings({
         enable: true,
         export_limit: true,
@@ -1249,7 +1059,6 @@ class SolarDevice extends Homey.Device {
       this.productionLimiting = true;
       this.log('Dynamic production limiting (DPEL) support verified successfully.');
 
-      // 3. Restore original settings immediately
       const originalEnable = !!(originalSettings && originalSettings.dynamic_pel_settings && originalSettings.dynamic_pel_settings.enable);
       const originalExportLimit = !(originalSettings && originalSettings.dynamic_pel_settings && originalSettings.dynamic_pel_settings.export_limit === false);
       const originalLimit = originalSettings && originalSettings.dynamic_pel_settings && typeof originalSettings.dynamic_pel_settings.limit_value_W === 'number'
@@ -1266,7 +1075,6 @@ class SolarDevice extends Homey.Device {
       this.error('DPEL test write failed. Dynamic production limiting is not supported:', err.message);
       this.productionLimiting = false;
 
-      // Try to restore original settings if we can
       try {
         const originalSettings = await this.api.getDpelSettings();
         if (originalSettings && originalSettings.dynamic_pel_settings) {

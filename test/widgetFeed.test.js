@@ -19,7 +19,6 @@ const solarDetail = (w) => ({
   },
 });
 
-// A CT-free system with no battery: solar from the slow tier only, grid and home unknown.
 function ctFreeSnapshot(solarW = 1500) {
   const m = new GatewayEnergyModel({ serial: SERIAL });
   m.setMetersConfig(null, true, NOW);
@@ -28,7 +27,6 @@ function ctFreeSnapshot(solarW = 1500) {
   return m.snapshot(NOW, { fastIntervalSeconds: null });
 }
 
-// A fully metered system (production + net + total CTs) with fresh readings.
 function meteredSnapshot() {
   const m = new GatewayEnergyModel({ serial: SERIAL });
   m.setMetersConfig([

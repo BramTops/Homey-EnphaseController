@@ -5,7 +5,6 @@ const Homey = require('homey');
 const EnvoyApi = require('../../lib/EnvoyApi');
 const Credentials = require('../../lib/accountCredentials');
 
-// Declaration for the central polling manager: no slow telemetry, fast battery power read only.
 const REGISTRATION = { telemetry: null, fast: true, sources: ['batteryPower'] };
 
 const CAPABILITIES = [
@@ -16,17 +15,9 @@ const CAPABILITIES = [
   'last_update',
 ];
 
-/**
- * Enphase Battery: one device per gateway aggregating all batteries (monitoring only, no control).
- * Values come exclusively from the state snapshot (`onEnphaseState`); the device never talks to the gateway and never
- * polls. Availability is owned by the core (never setAvailable/setUnavailable here); a known-absent battery is shown as
- * a device warning instead.
- */
+// Availability is owned by the core (never setAvailable/setUnavailable here); a known-absent battery sets a warning.
 class BatteryDevice extends Homey.Device {
 
-  /**
-   * onInit is called when the device is initialized.
-   */
   async onInit() {
     this.log('Enphase Battery Device has been initialized');
 
@@ -42,39 +33,28 @@ class BatteryDevice extends Homey.Device {
       }
     }
 
-    // Shared client for this gateway (the core resolves it from the registered devices' settings and token)
     this.initApi(settings, initialToken);
-
-    // Show the account in use in the settings form (pairing never stored it on the device).
     await Credentials.fillAccountEmail(this);
 
-    // Snapshot state (onEnphaseState is the sole writer of all capabilities)
     this.registeredSerial = null;
     this.reconfigureTimer = null;
     this.pollChangePending = false;
     this.lastObservedAt = 0;
     this.lastObserved = {};
     this.lastCounter = {};
-    this.absentWarning = null; // unknown until the first snapshot; clears a stale warning from a previous session
+    this.absentWarning = null; // unknown until first snapshot; clears a stale warning from a previous session
     this.pendingState = null;
     this.stateApplying = false;
     this.destroyed = false;
 
-    // Register with App-level polling manager
     this.registerWithApp(settings.envoy_serial);
   }
 
-  /**
-   * onUninit is called when the device is removed or the app is stopped.
-   */
   async onUninit() {
     this.log('Enphase Battery Device is being uninitialized');
     this.shutdown();
   }
 
-  /**
-   * onDeleted is called when the user removes the device.
-   */
   async onDeleted() {
     this.shutdown();
   }
@@ -109,12 +89,7 @@ class BatteryDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Apply a gateway snapshot. Sole writer of every capability. Calls may overlap (the core does not await
-   * devices serially), so the newest snapshot is applied in order and intermediate ones are dropped; per-field
-   * observation times reject late/older samples.
-   * @param {Object} state - State snapshot for this gateway serial
-   */
+  // Calls may overlap (the core does not await devices serially): coalesce so newest wins and intermediates drop.
   async onEnphaseState(state) {
     this.pendingState = state;
     if (this.stateApplying) return;
@@ -134,12 +109,7 @@ class BatteryDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Accept a live field only when fresh, finite (and within `range` when given) and not older than the last accepted
-   * observation of that field. Null/stale/unknown fields keep the last good capability value (never written as zero).
-   * Measured zero is valid.
-   * @returns {number|null} The observation time when accepted
-   */
+  // Null/stale/unknown fields keep the last good capability value (never written as zero); measured zero is valid.
   acceptField(state, name, range) {
     const field = state.fields && state.fields[name];
     const value = state[name];
@@ -152,13 +122,7 @@ class BatteryDevice extends Homey.Device {
     return field.observedAt;
   }
 
-  /**
-   * Accept a lifetime counter (monotonic, persisted per gateway serial by the core). A counter is state rather than an
-   * observation, so a persisted value is accepted even when it is not fresh (e.g. right after an app restart); it never
-   * advances last_update. A fresh counter must not be older than the last accepted one. Values never decrease while
-   * this device stays on the same gateway (in-memory guard; the core guarantees monotonic totals across restarts).
-   * @returns {{accepted: boolean, observedAt: number|null}} `observedAt` is set only for fresh, newly observed values
-   */
+  // Persisted counters are state (accepted even when stale, e.g. after app restart) and never advance last_update.
   acceptCounter(state, name) {
     const field = state.fields && state.fields[name];
     const value = state[name];
@@ -228,11 +192,6 @@ class BatteryDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Show a warning only when the core has verified that no battery exists (`has.battery === false`). Unknown (`null`)
-   * and present (`true`) clear it.
-   * @param {boolean|null} hasBattery
-   */
   async applyAbsentWarning(hasBattery) {
     const absent = hasBattery === false;
     if (this.absentWarning === absent) return;
@@ -255,19 +214,10 @@ class BatteryDevice extends Homey.Device {
     });
   }
 
-  /**
-   * Handle settings changes by the user in the Homey settings UI.
-   */
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     await this.applySettingsChange(newSettings, changedKeys, oldSettings);
   }
 
-  /**
-   * Apply changed settings: IP check, credential validation and the registration follow-up.
-   * @param {Object} newSettings - The full new settings
-   * @param {string[]} changedKeys
-   * @param {Object} [oldSettings] - Settings before the change (defaults to the current ones)
-   */
   async applySettingsChange(newSettings, changedKeys, oldSettings = this.getSettings()) {
     this.log('Device settings were modified:', JSON.stringify(changedKeys));
 
@@ -276,8 +226,6 @@ class BatteryDevice extends Homey.Device {
       throw new Error(this.homey.__('driver.battery.error.invalid_ip'));
     }
 
-    // A new password, another account or another gateway: validate with a fresh login and refresh the shared client.
-    // Empty credential fields mean "keep the saved account" (see lib/accountCredentials.js).
     const plan = Credentials.planCredentialChange(this.homey, oldSettings, newSettings, changedKeys);
     if (plan.missingPassword) {
       throw new Error(this.homey.__('driver.battery.error.password_required'));
@@ -285,8 +233,7 @@ class BatteryDevice extends Homey.Device {
     if (plan.login) {
       this.log('Re-initializing API client with updated settings...');
 
-      // Test the new settings by logging in using the newSettings IP directly.
-      // The stored token is only replaced after this succeeded, so a rejected change keeps the working token.
+      // The stored token is only replaced after this test login succeeds, so a rejected change keeps the working token.
       const tempApi = new EnvoyApi({
         log: (msg, ...args) => this.log(`[API Test] ${msg}`, ...args),
         userEmail: plan.userEmail,
@@ -298,13 +245,11 @@ class BatteryDevice extends Homey.Device {
       try {
         const token = await tempApi.fetchNewToken();
 
-        // Verify local connection and authenticate with Envoy using JWT
         this.log('Testing local connection and authentication with Envoy gateway...');
         await tempApi.getSessionCookie(token, true);
         this.log('Local connection and Envoy authentication verified successfully.');
 
         await this.setStoreValue('enphase_token', token);
-        // Accepted new credentials become the saved account, which devices with empty credential fields use.
         if (plan.entered) await Credentials.saveAccount(this.homey, plan.userEmail, plan.password);
 
         this.initApi(newSettings, token);
@@ -317,8 +262,7 @@ class BatteryDevice extends Homey.Device {
       }
     }
 
-    // Registration and the requested update interval depend on the *applied* settings, which Homey only persists
-    // after this handler resolves. Follow up shortly after.
+    // Homey persists new settings only after onSettings resolves, so poll until getSetting() reflects them.
     if (changedKeys.includes('poll_interval')) {
       this.pollChangePending = true;
     }
@@ -330,12 +274,6 @@ class BatteryDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Run registration/reconfigureDevice once the new settings are visible through getSetting().
-   * Polls every 500 ms (max 10 tries) for that, because onSettings runs before Homey persists the values.
-   * @param {{envoy_serial: string, poll_interval: number}} expected
-   * @param {number} [attempt=0]
-   */
   scheduleFollowUp(expected, attempt = 0) {
     if (this.destroyed) return;
     if (this.reconfigureTimer) {

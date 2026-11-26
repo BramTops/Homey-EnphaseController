@@ -7,27 +7,20 @@ const Credentials = require('../../lib/accountCredentials');
 const { PhaseCapabilities, GRID_PHASE_GROUPS } = require('../../lib/phaseCapabilities');
 const { shouldLogAgain } = require('../../lib/helpers');
 
-// Declaration for the central polling manager: slow production telemetry plus the fast meter/production snapshot.
 const REGISTRATION = { telemetry: 'production', fast: true, sources: ['meters', 'production'] };
 
 class GridDevice extends Homey.Device {
 
-  /**
-   * onInit is called when the device is initialized.
-   */
   async onInit() {
     this.log('Enphase Grid Device has been initialized');
 
-    // Retrieve settings
     const settings = this.getSettings();
 
-    // Retrieve stored store values
     const initialToken = this.getStoreValue('enphase_token');
     this.isMetered = !!this.getStoreValue('is_metered');
     this.hasGridpower = !!this.getStoreValue('has_gridpower');
     this.hasHomepower = !!this.getStoreValue('has_homepower');
 
-    // 1. Ensure static gridpower capabilities are present
     const staticCapabilities = [
       'measure_power',
       'meter_power',
@@ -46,7 +39,6 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // 2. Manage dynamic homepower capabilities
     const homeCapabilities = [
       'measure_power.home',
       'meter_power.home',
@@ -75,7 +67,6 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // 3. Clean up legacy backward compatibility capabilities if present (.consumed namespace)
     const legacyCapabilities = [
       'measure_power.consumed',
       'meter_power.consumed',
@@ -91,13 +82,9 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // Initialize API Client
     this.initApi(settings, initialToken);
-
-    // Show the account in use in the settings form (pairing never stored it on the device).
     await Credentials.fillAccountEmail(this);
 
-    // Snapshot state (onEnphaseState is the sole writer of the instantaneous power capabilities)
     this.registeredSerial = null;
     this.reconfigureTimer = null;
     this.pollChangePending = false;
@@ -110,21 +97,14 @@ class GridDevice extends Homey.Device {
     this.lastState = null;
     this.phases = new PhaseCapabilities(this, GRID_PHASE_GROUPS, settings.phase_capabilities);
 
-    // Register with App-level polling manager
     this.registerWithApp(settings.envoy_serial);
   }
 
-  /**
-   * onUninit is called when the device is removed or the app is stopped.
-   */
   async onUninit() {
     this.log('Enphase Grid Device is being uninitialized');
     this.shutdown();
   }
 
-  /**
-   * onDeleted is called when the user removes the device.
-   */
   async onDeleted() {
     this.shutdown();
   }
@@ -152,12 +132,7 @@ class GridDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Apply a gateway snapshot. Sole writer of measure_power (grid), measure_power.home, last_update and
-   * the home power Flow trigger. Calls may overlap (the core does not await devices serially), so the newest snapshot
-   * is applied in order and intermediate ones are dropped; per-field observation times reject late/older samples.
-   * @param {Object} state - State snapshot for this gateway serial
-   */
+  // Calls may overlap (the core does not await devices serially): coalesce so newest wins and intermediates drop.
   async onEnphaseState(state) {
     this.pendingState = state;
     if (this.stateApplying) return;
@@ -179,11 +154,7 @@ class GridDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Accept a field only when fresh, finite and not older than the last accepted observation of that field.
-   * Null/stale fields keep the last good capability value (never written as zero).
-   * @returns {number|null} The observation time when accepted
-   */
+  // Null/stale fields keep the last good capability value (never written as zero).
   acceptField(state, name, lastKey) {
     const field = state.fields && state.fields[name];
     const value = state[name];
@@ -257,12 +228,10 @@ class GridDevice extends Homey.Device {
   async updateTelemetry(prodData) {
     this.log('Updating grid/home telemetry with data received from central poll...');
 
-    // Calculate daily energy consumption for grid (imported and exported)
     const currentDay = await this.homey.app.getLocalDayOfMonth();
     const gridpowerEnergyTodayImported = await this.calculateDailyEnergy(prodData.gridpowerKwhImported, currentDay, '_gridpower_import');
     const gridpowerEnergyTodayExported = await this.calculateDailyEnergy(prodData.gridpowerKwhExported, currentDay, '_gridpower_export');
 
-    // Update primary capabilities (Grid Consumption)
     this.log(
       'Grid telemetry updated: '
       + `gridpowerWatts = ${prodData.gridpowerWatts} W, `
@@ -284,7 +253,6 @@ class GridDevice extends Homey.Device {
       await this.setCapabilityValue('meter_power_today.produced', gridpowerEnergyTodayExported);
     }
 
-    // Handle dynamic updates to homepower availability state at runtime
     if (this.hasHomepower !== prodData.hasHomepower) {
       this.hasHomepower = prodData.hasHomepower;
       await this.setStoreValue('has_homepower', this.hasHomepower).catch(this.error);
@@ -313,7 +281,6 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // If home consumption is available, calculate and update it too
     if (this.hasHomepower) {
       const homepowerEnergyTodayImported = await this.calculateDailyEnergy(prodData.homepowerKwhImported, currentDay, '_homepower_import');
       const homepowerEnergyTodayExported = await this.calculateDailyEnergy(prodData.homepowerKwhExported, currentDay, '_homepower_export');
@@ -358,7 +325,6 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // Update stores if metered status or gridpower state changes
     if (this.isMetered !== prodData.isMetered) {
       this.isMetered = prodData.isMetered;
       await this.setStoreValue('is_metered', this.isMetered).catch(this.error);
@@ -397,20 +363,11 @@ class GridDevice extends Homey.Device {
     return energyToday;
   }
 
-  /**
-   * Handle settings changes by the user in the Homey settings UI.
-   */
   async onSettings({ oldSettings, newSettings, changedKeys }) {
     await this.applySettingsChange(newSettings, changedKeys, oldSettings);
   }
 
-  /**
-   * Apply changed settings: IP check, credential validation and the registration follow-up. Shared by onSettings and
-   * the repair flow, because device.setSettings() does not trigger onSettings.
-   * @param {Object} newSettings - The full new settings
-   * @param {string[]} changedKeys
-   * @param {Object} [oldSettings] - Settings before the change (defaults to the current ones)
-   */
+  // Shared by onSettings and the repair flow because device.setSettings() does not trigger onSettings.
   async applySettingsChange(newSettings, changedKeys, oldSettings = this.getSettings()) {
     this.log('Device settings were modified:', JSON.stringify(changedKeys));
 
@@ -419,8 +376,6 @@ class GridDevice extends Homey.Device {
       throw new Error(this.homey.__('driver.grid.error.invalid_ip'));
     }
 
-    // A new password, another account or another gateway: validate with a fresh login, then re-instantiate the client.
-    // Empty credential fields mean "keep the saved account" (see lib/accountCredentials.js).
     const plan = Credentials.planCredentialChange(this.homey, oldSettings, newSettings, changedKeys);
     if (plan.missingPassword) {
       throw new Error(this.homey.__('driver.grid.error.password_required'));
@@ -428,8 +383,7 @@ class GridDevice extends Homey.Device {
     if (plan.login) {
       this.log('Re-initializing API client with updated settings...');
 
-      // Test the new settings by logging in using the newSettings IP directly.
-      // The stored token is only replaced after this succeeded, so a rejected change keeps the working token.
+      // The stored token is only replaced after this test login succeeds, so a rejected change keeps the working token.
       const tempApi = new EnvoyApi({
         log: (msg, ...args) => this.log(`[API Test] ${msg}`, ...args),
         userEmail: plan.userEmail,
@@ -441,20 +395,17 @@ class GridDevice extends Homey.Device {
       try {
         const token = await tempApi.fetchNewToken();
 
-        // Verify local connection and authenticate with Envoy using JWT
         this.log('Testing local connection and authentication with Envoy gateway...');
         await tempApi.getSessionCookie(token, true);
         this.log('Local connection and Envoy authentication verified successfully.');
 
         await this.setStoreValue('enphase_token', token);
-        // Accepted new credentials become the saved account, which devices with empty credential fields use.
         if (plan.entered) await Credentials.saveAccount(this.homey, plan.userEmail, plan.password);
 
         this.initApi(newSettings, token);
 
         this.log('Settings validated successfully. Token updated.');
 
-        // Trigger status poll immediately via app central coordinator
         this.homey.app.triggerImmediatePoll(newSettings.envoy_serial);
 
       } catch (err) {
@@ -464,14 +415,12 @@ class GridDevice extends Homey.Device {
       }
     }
 
-    // "Per-phase values": add or remove the L1/L2/L3 capabilities right away, from the latest snapshot.
     if (changedKeys.includes('phase_capabilities')) {
       this.phases.setEnabled(newSettings.phase_capabilities);
       this.phases.update(this.lastState).catch(this.error);
     }
 
-    // Registration and the requested update interval depend on the *applied* settings, which Homey only persists
-    // after this handler resolves. Follow up shortly after.
+    // Homey persists new settings only after onSettings resolves, so poll until getSetting() reflects them.
     if (changedKeys.includes('poll_interval')) {
       this.pollChangePending = true;
     }
@@ -483,12 +432,6 @@ class GridDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Run registration/reconfigureDevice once the new settings are visible through getSetting().
-   * Polls every 500 ms (max 10 tries) for that, because onSettings runs before Homey persists the values.
-   * @param {{envoy_serial: string, poll_interval: number}} expected
-   * @param {number} [attempt=0]
-   */
   scheduleFollowUp(expected, attempt = 0) {
     if (this.destroyed) return;
     if (this.reconfigureTimer) {
