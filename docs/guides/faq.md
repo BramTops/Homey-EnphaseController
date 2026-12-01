@@ -68,7 +68,7 @@ Open the device settings and enter the new password, or use **Repair**. The new 
 
 ## Can I control my battery?
 
-No. The [Battery](../devices/battery.md) device only monitors.
+No. The [Battery](../devices/battery.md) device only monitors. This is a limitation set by Enphase: the gateway doesn't allow outside apps to control the battery. The app can only add battery control if Enphase opens up that access.
 
 ## Is the Enphase EV Charger supported?
 
