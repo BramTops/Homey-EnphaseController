@@ -38,6 +38,24 @@ With an owner account, everything is read-only. You still get all the measuremen
 {: .note }
 The account type is checked on every login. If you switch accounts later (in the device settings, or with **Repair**), the controls are added or removed automatically. The **Control access** value on the [Enphase Solar](devices/solar.md#status-values) device shows which mode is active.
 
+### Getting control (maintainer) access
+
+With only an owner account, you can give yourself control access by registering a company and making it the maintainer of your system.
+
+1. [Register a company with Enphase](https://enlighten.enphaseenergy.com/manager/registration). Under *User Type*, pick **Installer → Company Admin**. Choose any company name, and use a **different email address** than the one of your owner account.
+2. Log in to Enlighten with your **owner** account.
+3. Go to **Menu → Account → My access control**.
+4. Under *Provide another company access by entering the email address of an Enlighten user from that company*, enter the email address of your new company and choose **Grant access**. Right above it you'll see the name of your actual installer. Remember it.
+5. Below that, in the **PV system maintainer** drop-down, select your new company.
+6. The page now lists your installer as **PV Installer** and your own company as **PV System Maintainer**.
+7. Use the **login of your new company** in the Enphase Controller app.
+
+{: .note }
+You can also register as a **Do-It-Yourself (DIY) Installer**, and the app works with DIY accounts too. This may not be possible to undo, though. The company route above can always be reverted.
+
+{: .tip }
+You can undo this at any time with the delete buttons on the same page. Before contacting your installer for help or warranty, remove your own company as maintainer and make your installer the maintainer again, so they have remote access to your system again.
+
 ## Adding your first device
 
 1. In Homey, go to **Devices → +** and choose **Enphase Controller**.
