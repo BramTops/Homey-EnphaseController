@@ -28,6 +28,10 @@ Your gateway probably reports a production meter that has no CT clamps. Turn on 
 
 A legacy device still exists for the same gateway. Rebuild your Flows with the new device, then remove the legacy one. See [Legacy devices](../devices/legacy.md#how-to-switch).
 
+## A Flow stopped working after an app update
+
+While the [legacy devices](../devices/legacy.md) are being retired, the current devices can still get small changes, such as a renamed energy value. The app moves your devices over by itself, but a Flow card that used the old value can show an error. Open the Flow, select the value again on that card and save. Insights history of that value starts again from the update.
+
 ## Why are home consumption values missing on the Grid device?
 
 They need consumption CT clamps that measure total home consumption. Without them the gateway can't report home consumption. The [energy flow widget](../widgets.md) can still calculate it, or you can feed it from another device.

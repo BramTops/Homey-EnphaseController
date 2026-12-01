@@ -58,6 +58,8 @@ Next to the devices, the app adds two dashboard widgets: [Energy flow and Energy
 > **Envoy Gateway (Legacy)**, **Enphase Solar (Legacy)** and **Enphase Home (Legacy)** are deprecated and **will be removed in a future version**. They still work for now, but they get no new features. Replace them with the current devices as soon as you can.
 >
 > See [Legacy devices](devices/legacy.md) for how to switch without losing your setup.
+>
+> During this transition the current devices can still get small changes that need a Flow to be fixed. See [Legacy devices](devices/legacy.md).
 
 ## Get started
 

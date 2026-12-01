@@ -5,7 +5,7 @@ const Homey = require('homey');
 const EnvoyApi = require('../../lib/EnvoyApi');
 const Credentials = require('../../lib/accountCredentials');
 const { PhaseCapabilities, GRID_PHASE_GROUPS } = require('../../lib/phaseCapabilities');
-const { shouldLogAgain } = require('../../lib/helpers');
+const { shouldLogAgain, migrateCapability } = require('../../lib/helpers');
 const { gridStatusFromSnapshot, isOffGrid, offGridAlarm } = require('../../lib/gridStatus');
 
 const REGISTRATION = { telemetry: 'production', fast: true, sources: ['meters', 'production'] };
@@ -23,12 +23,23 @@ class GridDevice extends Homey.Device {
     this.hasGridpower = !!this.getStoreValue('has_gridpower');
     this.hasHomepower = !!this.getStoreValue('has_homepower');
 
+    // 2.3.0: custom meter_power_today(.*) became meter_power sub-capabilities, so Homey styles them like the other energy values.
+    const renamedCapabilities = {
+      meter_power_today: 'meter_power.today',
+      'meter_power_today.produced': 'meter_power.today_produced',
+      'meter_power_today.home': 'meter_power.today_home',
+      'meter_power_today.home_produced': 'meter_power.today_home_produced',
+    };
+    for (const [from, to] of Object.entries(renamedCapabilities)) {
+      await migrateCapability(this, from, to);
+    }
+
     const staticCapabilities = [
       'measure_power',
       'meter_power',
-      'meter_power_today',
+      'meter_power.today',
       'meter_power.produced',
-      'meter_power_today.produced',
+      'meter_power.today_produced',
       'last_update',
     ];
 
@@ -44,9 +55,9 @@ class GridDevice extends Homey.Device {
     const homeCapabilities = [
       'measure_power.home',
       'meter_power.home',
-      'meter_power_today.home',
+      'meter_power.today_home',
       'meter_power.home_produced',
-      'meter_power_today.home_produced',
+      'meter_power.today_home_produced',
     ];
 
     if (this.hasHomepower) {
@@ -292,13 +303,13 @@ class GridDevice extends Homey.Device {
 
     // measure_power, measure_power.home, last_update and the home power Flow trigger belong to onEnphaseState.
     await this.setCapabilityValue('meter_power', prodData.gridpowerKwhImported);
-    await this.setCapabilityValue('meter_power_today', gridpowerEnergyTodayImported);
+    await this.setCapabilityValue('meter_power.today', gridpowerEnergyTodayImported);
 
     if (this.hasCapability('meter_power.produced')) {
       await this.setCapabilityValue('meter_power.produced', prodData.gridpowerKwhExported);
     }
-    if (this.hasCapability('meter_power_today.produced')) {
-      await this.setCapabilityValue('meter_power_today.produced', gridpowerEnergyTodayExported);
+    if (this.hasCapability('meter_power.today_produced')) {
+      await this.setCapabilityValue('meter_power.today_produced', gridpowerEnergyTodayExported);
     }
 
     if (this.hasHomepower !== prodData.hasHomepower) {
@@ -308,9 +319,9 @@ class GridDevice extends Homey.Device {
       const homeCapabilities = [
         'measure_power.home',
         'meter_power.home',
-        'meter_power_today.home',
+        'meter_power.today_home',
         'meter_power.home_produced',
-        'meter_power_today.home_produced',
+        'meter_power.today_home_produced',
       ];
       if (this.hasHomepower) {
         for (const cap of homeCapabilities) {
@@ -343,19 +354,19 @@ class GridDevice extends Homey.Device {
       );
 
       const oldEnergy = this.getCapabilityValue('meter_power.home');
-      const oldEnergyToday = this.getCapabilityValue('meter_power_today.home');
+      const oldEnergyToday = this.getCapabilityValue('meter_power.today_home');
 
       if (this.hasCapability('meter_power.home')) {
         await this.setCapabilityValue('meter_power.home', prodData.homepowerKwhImported);
       }
-      if (this.hasCapability('meter_power_today.home')) {
-        await this.setCapabilityValue('meter_power_today.home', homepowerEnergyTodayImported);
+      if (this.hasCapability('meter_power.today_home')) {
+        await this.setCapabilityValue('meter_power.today_home', homepowerEnergyTodayImported);
       }
       if (this.hasCapability('meter_power.home_produced')) {
         await this.setCapabilityValue('meter_power.home_produced', prodData.homepowerKwhExported);
       }
-      if (this.hasCapability('meter_power_today.home_produced')) {
-        await this.setCapabilityValue('meter_power_today.home_produced', homepowerEnergyTodayExported);
+      if (this.hasCapability('meter_power.today_home_produced')) {
+        await this.setCapabilityValue('meter_power.today_home_produced', homepowerEnergyTodayExported);
       }
 
       if (oldEnergy !== prodData.homepowerKwhImported) {

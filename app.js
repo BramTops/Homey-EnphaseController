@@ -87,6 +87,15 @@ class EnphaseController extends Homey.App {
     this._registerWidgetFlowCards();
     this.log('Enphase Controller has been initialized');
 
+    // Before 2.3.0 the legacy-driver notice was posted only once ever, tracked in these keys.
+    try {
+      for (const key of this.homey.settings.getKeys()) {
+        if (/^migration_2_0_.+_notice_sent$/.test(key)) this.homey.settings.unset(key);
+      }
+    } catch (err) {
+      this.error('Failed to remove old notice keys:', err.message);
+    }
+
     try {
       if (typeof PairingHelper.pruneMigrationSnapshots === 'function') PairingHelper.pruneMigrationSnapshots(this.homey);
     } catch (err) {
@@ -114,46 +123,28 @@ class EnphaseController extends Homey.App {
     this.apiInstances.clear();
   }
 
-  async _postNoticeOnce({ settingKey, messageKey, label }) {
-    if (this.homey.settings.get(settingKey)) {
-      return;
-    }
-
-    if (this._noticePromises.has(settingKey)) {
-      await this._noticePromises.get(settingKey);
-      return;
-    }
-
-    const promise = (async () => {
-      if (!this.homey.notifications || typeof this.homey.notifications.createNotification !== 'function') {
-        this.error(`Timeline notification manager is unavailable; ${label} notice was not sent.`);
-        return;
-      }
-
-      const excerpt = this.homey.__(messageKey);
-      await this.homey.notifications.createNotification({ excerpt });
-      await this.homey.settings.set(settingKey, true);
-      this.log(`Posted ${label} notice to the user timeline.`);
-    })();
-    this._noticePromises.set(settingKey, promise);
-
-    try {
-      await promise;
-    } finally {
-      this._noticePromises.delete(settingKey);
-    }
-  }
-
+  // Posted once per driver per app start (app update, Homey reboot, app restart): a repeating reminder without daily
+  // spam. Tracked in memory only, so no settings keys are left behind.
   async notifyDeprecatedDriver(driverId) {
     if (typeof driverId !== 'string' || !/^[a-z0-9_-]+$/i.test(driverId)) {
       this.error('notifyDeprecatedDriver called with an invalid driver id.');
       return;
     }
-    await this._postNoticeOnce({
-      settingKey: `migration_2_0_${driverId}_notice_sent`,
-      messageKey: `timeline.migration_2_0_${driverId}`,
-      label: `2.0 migration (${driverId})`,
-    });
+    if (!this._noticePromises.has(driverId)) {
+      const promise = (async () => {
+        if (!this.homey.notifications || typeof this.homey.notifications.createNotification !== 'function') {
+          this.error(`Timeline notification manager is unavailable; 2.0 migration (${driverId}) notice was not sent.`);
+          return;
+        }
+        await this.homey.notifications.createNotification({ excerpt: this.homey.__(`timeline.migration_2_0_${driverId}`) });
+        this.log(`Posted 2.0 migration (${driverId}) notice to the user timeline.`);
+      })().catch((err) => {
+        this._noticePromises.delete(driverId); // let the next device of this driver retry
+        throw err;
+      });
+      this._noticePromises.set(driverId, promise);
+    }
+    await this._noticePromises.get(driverId);
   }
 
   // Refreshed each call to handle DST transitions.

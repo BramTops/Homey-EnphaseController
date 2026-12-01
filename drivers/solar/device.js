@@ -6,7 +6,7 @@ const EnvoyApi = require('../../lib/EnvoyApi');
 const PairingHelper = require('../../lib/PairingHelper');
 const Credentials = require('../../lib/accountCredentials');
 const { PhaseCapabilities, SOLAR_PHASE_GROUPS } = require('../../lib/phaseCapabilities');
-const { shouldLogAgain } = require('../../lib/helpers');
+const { shouldLogAgain, migrateCapability } = require('../../lib/helpers');
 
 const REGISTRATION = { telemetry: 'production', fast: true, sources: ['meters', 'production'] };
 
@@ -89,10 +89,12 @@ class SolarDevice extends Homey.Device {
         this.error('Failed to add capability metered_gateway:', err.message);
       });
     }
-    if (!this.hasCapability('meter_power_today')) {
-      this.log('Adding missing capability: meter_power_today');
-      await this.addCapability('meter_power_today').catch((err) => {
-        this.error('Failed to add capability meter_power_today:', err.message);
+    // 2.3.0: custom meter_power_today became a meter_power sub-capability, so Homey styles it like the other energy values.
+    await migrateCapability(this, 'meter_power_today', 'meter_power.today');
+    if (!this.hasCapability('meter_power.today')) {
+      this.log('Adding missing capability: meter_power.today');
+      await this.addCapability('meter_power.today').catch((err) => {
+        this.error('Failed to add capability meter_power.today:', err.message);
       });
     }
 
@@ -817,7 +819,7 @@ class SolarDevice extends Homey.Device {
     // the recovery from the drop as production.
     if (energyToday !== null) {
       await this.setCapabilityValue('meter_power', prodData.kwhLifetime);
-      await this.setCapabilityValue('meter_power_today', energyToday);
+      await this.setCapabilityValue('meter_power.today', energyToday);
     }
     await this.setCapabilityValue('connected_inverters', prodData.connectedInverters);
 

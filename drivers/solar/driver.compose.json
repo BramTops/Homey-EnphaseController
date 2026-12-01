@@ -16,7 +16,7 @@
     "measure_power",
     "last_update",
     "meter_power",
-    "meter_power_today",
+    "meter_power.today",
     "power_production",
     "connected_inverters",
     "control_state",
@@ -50,7 +50,7 @@
         "de": "Solarenergie"
       }
     },
-    "meter_power_today": {
+    "meter_power.today": {
       "title": {
         "en": "Solar energy today",
         "nl": "Zonne-energie vandaag",

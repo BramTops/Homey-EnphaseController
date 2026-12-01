@@ -14,14 +14,14 @@
   "capabilities": [
     "measure_power",
     "meter_power",
-    "meter_power_today",
+    "meter_power.today",
     "meter_power.produced",
-    "meter_power_today.produced",
+    "meter_power.today_produced",
     "measure_power.home",
     "meter_power.home",
-    "meter_power_today.home",
+    "meter_power.today_home",
     "meter_power.home_produced",
-    "meter_power_today.home_produced",
+    "meter_power.today_home_produced",
     "last_update"
   ],
   "capabilitiesOptions": {
@@ -41,7 +41,7 @@
         "de": "Netzbezug (Energie)"
       }
     },
-    "meter_power_today": {
+    "meter_power.today": {
       "title": {
         "en": "Grid energy imported today",
         "nl": "Netstroom energie geïmporteerd vandaag",
@@ -57,7 +57,7 @@
         "de": "Netzeinspeisung (Energie)"
       }
     },
-    "meter_power_today.produced": {
+    "meter_power.today_produced": {
       "title": {
         "en": "Grid energy exported today",
         "nl": "Netstroom energie geëxporteerd vandaag",
@@ -81,7 +81,7 @@
         "de": "Energie Hausverbrauch"
       }
     },
-    "meter_power_today.home": {
+    "meter_power.today_home": {
       "title": {
         "en": "Home consumption energy today",
         "nl": "Huisverbruik energie vandaag",
@@ -97,7 +97,7 @@
         "de": "Energie Haus eingespeist"
       }
     },
-    "meter_power_today.home_produced": {
+    "meter_power.today_home_produced": {
       "title": {
         "en": "Home energy exported today",
         "nl": "Huisenergie geëxporteerd vandaag",

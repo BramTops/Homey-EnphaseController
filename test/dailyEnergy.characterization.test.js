@@ -433,6 +433,6 @@ test.describe('solar updateDeviceCapabilities with a skipped lifetime reading', 
   test('a number writes both energy capabilities', async () => {
     const written = await run(1.5);
     assert.equal(written.meter_power, 4759.45);
-    assert.equal(written.meter_power_today, 1.5);
+    assert.equal(written['meter_power.today'], 1.5);
   });
 });
