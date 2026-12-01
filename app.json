@@ -121,9 +121,10 @@
   },
   "homeyCommunityTopicId": 155720,
   "support": "https://community.homey.app/t/app-pro-enphase-controller/155720",
+  "homepage": "https://bramtops.github.io/Homey-EnphaseController/",
   "source": "https://github.com/BramTops/Homey-EnphaseController",
   "bugs": {
-    "url": "https://github.com/BramTops/Homey-EnphaseController/issues"
+    "url": "https://bramtops.github.io/Homey-EnphaseController/report-a-problem.html"
   },
   "flow": {
     "triggers": [
