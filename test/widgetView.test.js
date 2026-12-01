@@ -120,12 +120,14 @@ test.describe('buildWidgetView', () => {
     assert.equal(view.validUntil, null);
   });
 
-  test('a disconnected grid carries no power', () => {
-    const view = buildWidgetView(synthetic({
-      solarW: 0, gridW: 400, homeW: 1200, batteryW: -800,
-    }, { gridStatus: 'disconnected' }), NOW);
-    assert.equal(view.gridDisconnected, true);
-    assert.deepEqual(flowMap(view), { 'battery>home': 800 });
+  test('a disconnected or synchronizing grid carries no power', () => {
+    for (const gridStatus of ['disconnected', 'synchronizing']) {
+      const view = buildWidgetView(synthetic({
+        solarW: 0, gridW: 400, homeW: 1200, batteryW: -800,
+      }, { gridStatus }), NOW);
+      assert.equal(view.gridDisconnected, true);
+      assert.deepEqual(flowMap(view), { 'battery>home': 800 });
+    }
   });
 
   test('battery power is ignored until the battery is known to exist', () => {

@@ -87,6 +87,12 @@
         "invalid_ip": "Ongeldig IP-adres. Voer het IP-adres van de gateway in (bijvoorbeeld 10.0.0.123), geen hostnaam.",
         "credentials_rejected": "Enphase heeft dit e-mailadres en wachtwoord niet geaccepteerd. Controleer op typefouten.",
         "password_required": "Vul het wachtwoord van dit Enphase-account in."
+      },
+      "grid_status": {
+        "on_grid": "Op het net",
+        "off_grid": "Off-grid",
+        "synchronizing": "Synchroniseren met het net",
+        "unknown": "Onbekend"
       }
     },
     "battery": {

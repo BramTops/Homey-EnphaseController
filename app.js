@@ -29,8 +29,10 @@ const { shouldLogAgain, parseWifiStatus } = require('./lib/helpers');
 //    on Wi-Fi is it re-read every slow poll (signal strength); wired or unknown uplinks are never asked again (a
 //    failed read is retried next slow poll, a 404 counts as unknown). Delivered to devices exposing onNetworkStatus.
 //  * Background (never awaited by a tick): /ivp/ensemble/inventory (battery presence, grid-tie state, SoC
-//    fallback) every 60 s with a battery, 10 min without, retried with backoff (30 s .. 5 min) when unknown;
-//    /ivp/meters configuration every 10 min.
+//    fallback) at most every 20 s with a grid controller (IQ System Controller / IQ Meter Collar: off-grid
+//    detection; effectively 30 s at the default 15 s fast interval), 60 s with a battery, 10 min without, retried
+//    with backoff (30 s .. 5 min) when unknown. Runs on the tick, so cadence rounds up to a multiple of the fast
+//    interval; /ivp/meters configuration every 10 min.
 //  * Coalescing: each tier has a busy flag, so a slow response never builds a backlog of ticks; a tick that finds
 //    its tier busy is skipped. At most 2 requests per gateway are in flight (FIFO, see EnvoyApi), shared by fast,
 //    slow and background work and control writes, so the slow tier keeps progressing while fast reads are due.
@@ -41,6 +43,7 @@ const FAST_DEFAULT_SECONDS = 15;
 const FAST_MIN_SECONDS = 5;
 const FAST_MAX_SECONDS = 120;
 const INVENTORY_REFRESH_MS = 60000;
+const INVENTORY_GRID_REFRESH_MS = 20000;
 const INVENTORY_REDETECT_MS = 10 * 60 * 1000;
 const INVENTORY_RETRY_MIN_MS = 30000;
 const INVENTORY_RETRY_MAX_MS = 5 * 60 * 1000;
@@ -970,7 +973,8 @@ class EnphaseController extends Homey.App {
           const json = await api.getEnsembleInventory();
           model.recordInventory(json, Date.now());
           rt.invFailures = 0;
-          rt.invDueAt = started + (model.invHas ? INVENTORY_REFRESH_MS : INVENTORY_REDETECT_MS);
+          if (model.hasGridController()) rt.invDueAt = started + INVENTORY_GRID_REFRESH_MS;
+          else rt.invDueAt = started + (model.invHas ? INVENTORY_REFRESH_MS : INVENTORY_REDETECT_MS);
           this._sourceOutcome(rt, 'inventory', 'ok');
           publish = true;
         } catch (err) {

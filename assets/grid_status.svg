@@ -1,0 +1,9 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="20">
+    <!-- Transmission tower -->
+    <path d="M 256 40 L 176 472 M 256 40 L 336 472" />
+    <path d="M 120 120 L 392 120 M 150 210 L 362 210" />
+    <path d="M 214 120 L 300 210 M 298 120 L 212 210 M 196 210 L 330 340 M 316 210 L 182 340 M 182 340 L 336 472 M 330 340 L 176 472" />
+    <path d="M 120 120 L 120 150 M 392 120 L 392 150 M 150 210 L 150 240 M 362 210 L 362 240" />
+  </g>
+</svg>

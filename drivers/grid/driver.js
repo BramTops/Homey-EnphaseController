@@ -5,11 +5,15 @@ const Homey = require('homey');
 
 const PairingHelper = require('../../lib/PairingHelper');
 const EnvoyApi = require('../../lib/EnvoyApi');
+const { isOffGrid } = require('../../lib/gridStatus');
 
 class GridDriver extends Homey.Driver {
 
   async onInit() {
     this.log('Enphase Grid Driver has been initialized');
+
+    this.homey.flow.getConditionCard('grid_is_off_grid')
+      .registerRunListener(async ({ device }) => isOffGrid(device.getCapabilityValue('grid_status')));
   }
 
   async onPair(session) {

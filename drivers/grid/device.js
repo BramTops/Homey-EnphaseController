@@ -6,8 +6,10 @@ const EnvoyApi = require('../../lib/EnvoyApi');
 const Credentials = require('../../lib/accountCredentials');
 const { PhaseCapabilities, GRID_PHASE_GROUPS } = require('../../lib/phaseCapabilities');
 const { shouldLogAgain } = require('../../lib/helpers');
+const { gridStatusFromSnapshot, isOffGrid, offGridAlarm } = require('../../lib/gridStatus');
 
 const REGISTRATION = { telemetry: 'production', fast: true, sources: ['meters', 'production'] };
+const GRID_STATUS_CAPABILITIES = ['grid_status', 'alarm_off_grid'];
 
 class GridDevice extends Homey.Device {
 
@@ -179,6 +181,12 @@ class GridDevice extends Homey.Device {
 
     let newest = 0;
 
+    try {
+      await this.applyGridStatus(state);
+    } catch (err) {
+      this.error('Failed to apply grid status:', err.message);
+    }
+
     const gridObserved = this.acceptField(state, 'gridW', 'lastGridObservedAt');
     if (gridObserved !== null) {
       newest = Math.max(newest, gridObserved);
@@ -212,6 +220,46 @@ class GridDevice extends Homey.Device {
         await this.setCapabilityValue('last_update', lastUpdateStr);
       }
     }
+  }
+
+  // grid_status and alarm_off_grid are added once the inventory shows a grid controller and are never removed
+  // automatically (a later inventory without one is more likely a firmware glitch than removed hardware). Homey
+  // auto-fires alarm_off_grid_true / alarm_off_grid_false when alarm_off_grid changes, and its persisted value
+  // holds the last known side across app restarts.
+  async applyGridStatus(state) {
+    const has = state.has || {};
+    if (has.gridController === true) {
+      for (const cap of GRID_STATUS_CAPABILITIES) {
+        if (!this.hasCapability(cap)) {
+          this.log(`Grid controller detected (IQ System Controller or IQ Meter Collar): adding ${cap}.`);
+          await this.addCapability(cap).catch((err) => {
+            this.error(`Failed to add capability ${cap}:`, err.message);
+          });
+        }
+      }
+    }
+    if (!this.hasCapability('grid_status')) return;
+
+    const next = gridStatusFromSnapshot(state);
+    if (next === null) return;
+
+    const alarm = offGridAlarm(next);
+    if (alarm !== null && this.hasCapability('alarm_off_grid')
+      && this.getCapabilityValue('alarm_off_grid') !== alarm) {
+      await this.setCapabilityValue('alarm_off_grid', alarm);
+    }
+
+    const previous = this.getCapabilityValue('grid_status');
+    if (previous === next) return;
+    await this.setCapabilityValue('grid_status', next);
+    this.log(`Grid status: ${previous === null ? 'none' : previous} -> ${next}`);
+
+    // The first value after pairing or adding the capability is a starting point, not a change.
+    if (previous === null) return;
+    const status = this.homey.__(`driver.grid.grid_status.${next}`);
+    this.homey.flow.getDeviceTriggerCard('grid_connection_status_changed')
+      .trigger(this, { status, off_grid: isOffGrid(next) }, {})
+      .catch(this.error);
   }
 
   initApi(settings, token) {

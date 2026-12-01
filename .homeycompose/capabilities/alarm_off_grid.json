@@ -1,0 +1,32 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Off-grid",
+    "nl": "Off-grid",
+    "fr": "Hors réseau",
+    "de": "Netzunabhängig"
+  },
+  "description": {
+    "en": "Active when the house runs on backup power (off-grid). Requires an IQ System Controller or IQ Meter Collar.",
+    "nl": "Actief wanneer het huis op noodstroom draait (off-grid). Vereist een IQ System Controller of IQ Meter Collar.",
+    "fr": "Actif lorsque la maison fonctionne sur l'alimentation de secours (hors réseau). Nécessite un IQ System Controller ou un IQ Meter Collar.",
+    "de": "Aktiv, wenn das Haus mit Notstrom läuft (netzunabhängig). Erfordert einen IQ System Controller oder IQ Meter Collar."
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Off-grid",
+    "nl": "Off-grid",
+    "fr": "Hors réseau",
+    "de": "Netzunabhängig"
+  },
+  "insightsTitleFalse": {
+    "en": "On-grid",
+    "nl": "Op het net",
+    "fr": "Sur le réseau",
+    "de": "Am Netz"
+  },
+  "icon": "/assets/grid_status.svg"
+}

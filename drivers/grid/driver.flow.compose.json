@@ -80,6 +80,100 @@
           }
         }
       ]
+    },
+    {
+      "id": "alarm_off_grid_true",
+      "$filter": "capabilities=alarm_off_grid",
+      "title": {
+        "en": "The house went off-grid",
+        "nl": "Het huis is off-grid gegaan",
+        "fr": "La maison est passée hors réseau",
+        "de": "Das Haus ist netzunabhängig geworden"
+      },
+      "hint": {
+        "en": "Fires once when the house switches to backup power. Ignores temporary gateway connection losses.",
+        "nl": "Gaat één keer af als het huis overschakelt op noodstroom. Negeert tijdelijke verbindingsverliezen met de gateway.",
+        "fr": "Se déclenche une fois lorsque la maison bascule sur l'alimentation de secours. Ignore les pertes temporaires de connexion à la passerelle.",
+        "de": "Wird einmal ausgelöst, wenn das Haus auf Notstrom umschaltet. Ignoriert vorübergehende Verbindungsverluste zum Gateway."
+      }
+    },
+    {
+      "id": "alarm_off_grid_false",
+      "$filter": "capabilities=alarm_off_grid",
+      "title": {
+        "en": "The house is back on the grid",
+        "nl": "Het huis is weer op het net",
+        "fr": "La maison est de retour sur le réseau",
+        "de": "Das Haus ist wieder am Netz"
+      },
+      "hint": {
+        "en": "Fires once when utility power returns and the house is back on the grid.",
+        "nl": "Gaat één keer af wanneer de netstroom terug is en het huis weer op het net zit.",
+        "fr": "Se déclenche une fois lorsque le courant du réseau revient et que la maison est de nouveau connectée au réseau.",
+        "de": "Wird einmal ausgelöst, wenn der Netzstrom zurückkehrt und das Haus wieder am Netz ist."
+      }
+    },
+    {
+      "id": "grid_connection_status_changed",
+      "$filter": "capabilities=grid_status",
+      "title": {
+        "en": "The grid status changed",
+        "nl": "De netstatus is veranderd",
+        "fr": "L'état du réseau a changé",
+        "de": "Der Netzstatus hat sich geändert"
+      },
+      "hint": {
+        "en": "Also fires when the status becomes unknown, for example when the gateway cannot be reached. To react to power outages only, use 'The house went off-grid' and 'The house is back on the grid'.",
+        "nl": "Gaat ook af als de status onbekend wordt, bijvoorbeeld als de gateway niet bereikbaar is. Gebruik 'Het huis is off-grid gegaan' en 'Het huis is weer op het net' om alleen op stroomuitval te reageren.",
+        "fr": "Se déclenche aussi lorsque l'état devient inconnu, par exemple quand la passerelle est injoignable. Pour ne réagir qu'aux coupures de courant, utilisez 'La maison est passée hors réseau' et 'La maison est de retour sur le réseau'.",
+        "de": "Wird auch ausgelöst, wenn der Status unbekannt wird, z. B. wenn das Gateway nicht erreichbar ist. Um nur auf Stromausfälle zu reagieren, verwenden Sie 'Das Haus ist netzunabhängig geworden' und 'Das Haus ist wieder am Netz'."
+      },
+      "tokens": [
+        {
+          "name": "status",
+          "type": "string",
+          "title": {
+            "en": "Grid status",
+            "nl": "Netstatus",
+            "fr": "État du réseau",
+            "de": "Netzstatus"
+          },
+          "example": {
+            "en": "Off-grid",
+            "nl": "Off-grid",
+            "fr": "Hors réseau",
+            "de": "Netzunabhängig"
+          }
+        },
+        {
+          "name": "off_grid",
+          "type": "boolean",
+          "title": {
+            "en": "Off-grid",
+            "nl": "Off-grid",
+            "fr": "Hors réseau",
+            "de": "Netzunabhängig"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "grid_is_off_grid",
+      "$filter": "capabilities=grid_status",
+      "title": {
+        "en": "The house !{{is|is not}} off-grid",
+        "nl": "Het huis !{{is|is niet}} off-grid",
+        "fr": "La maison !{{est|n'est pas}} hors réseau",
+        "de": "Das Haus !{{ist|ist nicht}} netzunabhängig"
+      },
+      "hint": {
+        "en": "Synchronizing with the grid still counts as off-grid. An unknown status does not.",
+        "nl": "Synchroniseren met het net telt nog als off-grid. Een onbekende status niet.",
+        "fr": "La synchronisation avec le réseau compte encore comme hors réseau. Un état inconnu, non.",
+        "de": "Die Synchronisierung mit dem Netz gilt noch als netzunabhängig. Ein unbekannter Status nicht."
+      }
     }
   ]
 }

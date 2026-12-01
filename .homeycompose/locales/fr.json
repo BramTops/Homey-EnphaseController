@@ -85,6 +85,12 @@
         "credentials_rejected": "Enphase n'a pas accepté cette adresse e-mail et ce mot de passe. Vérifiez qu'il n'y a pas de fautes de frappe.",
         "password_required": "Saisissez le mot de passe de ce compte Enphase.",
         "save_settings_failed": "Échec de l'enregistrement des paramètres : erreur de connexion : __message__"
+      },
+      "grid_status": {
+        "on_grid": "Sur le réseau",
+        "off_grid": "Hors réseau",
+        "synchronizing": "Synchronisation avec le réseau",
+        "unknown": "Inconnu"
       }
     },
     "battery": {

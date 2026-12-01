@@ -85,6 +85,12 @@
         "credentials_rejected": "Enphase hat diese E-Mail-Adresse und dieses Passwort nicht akzeptiert. Bitte auf Tippfehler prüfen.",
         "password_required": "Geben Sie das Passwort dieses Enphase-Kontos ein.",
         "save_settings_failed": "Speichern der Einstellungen fehlgeschlagen: Verbindungsfehler: __message__"
+      },
+      "grid_status": {
+        "on_grid": "Am Netz",
+        "off_grid": "Netzunabhängig",
+        "synchronizing": "Synchronisierung mit dem Netz",
+        "unknown": "Unbekannt"
       }
     },
     "battery": {

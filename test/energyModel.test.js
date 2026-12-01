@@ -9,6 +9,7 @@ const {
   parseBatteryPower,
   parseInventory,
   deriveGridStatus,
+  hasGridController,
   aggregateSoc,
   BatteryEnergyLedger,
   GatewayEnergyModel,
@@ -202,6 +203,130 @@ test.describe('parseInventory and deriveGridStatus', () => {
 
   test('rejects a non-list response', () => {
     assert.throws(() => parseInventory({}), /not a list/);
+  });
+});
+
+// COLLAR and C6 shapes follow pyenphase fixture 8.3.1598_collar (ivp_ensemble_inventory); ENPOWER fields follow
+// pyenphase models/enpower.py and the values in docs/PROTOCOLS.md.
+const ENPOWER_ON = {
+  type: 'ENPOWER',
+  devices: [{
+    serial_num: 'E1', mains_admin_state: 'closed', mains_oper_state: 'closed', Enpwr_grid_mode: 'multimode-ongrid',
+  }],
+};
+const collar = (over = {}) => ({
+  type: 'COLLAR',
+  devices: [{
+    serial_num: '482520020939', admin_state: 88, admin_state_str: 'ENCMN_MDE_ON_GRID', mid_state: 'close', grid_state: 'on_grid', collar_state: 'Installed', ...over,
+  }],
+});
+const C6CC = {
+  type: 'C6 COMBINER CONTROLLER',
+  devices: [{
+    serial_num: '482523040549', admin_state: 82, admin_state_str: 'ENCMN_C6_CC_READY', communicating: true,
+  }],
+};
+const ENCHARGE_TIED = { type: 'ENCHARGE', devices: [{ serial_num: 'B1', percentFull: 50, reported_enc_grid_state: 'grid-tied' }] };
+
+test.describe('off-grid detection', () => {
+  test('a grid controller is an IQ System Controller or IQ Meter Collar, not a C6 combiner or a battery', () => {
+    assert.equal(hasGridController([ENPOWER_ON]), true);
+    assert.equal(hasGridController([collar()]), true);
+    assert.equal(hasGridController([C6CC, ENCHARGE_TIED]), false);
+    assert.equal(hasGridController([{ type: 'COLLAR', devices: [] }]), false);
+    assert.equal(hasGridController(null), false);
+  });
+
+  test('ENPOWER: mains relay and grid mode', () => {
+    assert.equal(deriveGridStatus([ENPOWER_ON]), 'connected');
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ mains_oper_state: 'OPEN' }] }]), 'disconnected');
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ Enpwr_grid_mode: 'multimode-offgrid' }] }]), 'disconnected');
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ mains_oper_state: 'closed', Enpwr_grid_mode: 'multimode-sync' }] }]), 'synchronizing');
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ mains_oper_state: 'open synchronizing' }] }]), 'synchronizing');
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ mains_oper_state: 'open', Enpwr_grid_mode: 'multimode-ongrid' }] }]), 'disconnected');
+  });
+
+  test('ENPOWER outranks the batteries, which keep reporting grid-tied', () => {
+    assert.equal(deriveGridStatus([ENCHARGE_TIED, { type: 'ENPOWER', devices: [{ mains_oper_state: 'open' }] }]), 'disconnected');
+  });
+
+  test('an unreadable ENPOWER or COLLAR returns unknown instead of falling through to batteries', () => {
+    assert.equal(deriveGridStatus([{ type: 'ENPOWER', devices: [{ mains_oper_state: 42 }] }, ENCHARGE_TIED]), 'unknown');
+    assert.equal(deriveGridStatus([collar({ admin_state_str: undefined, mid_state: undefined, grid_state: undefined }), ENCHARGE_TIED]), 'unknown');
+  });
+
+  test('COLLAR: the fixture reads as on-grid', () => {
+    assert.equal(deriveGridStatus([ENCHARGE_TIED, collar(), C6CC]), 'connected');
+  });
+
+  test('COLLAR: admin state reports the outage even when grid_state does not change (HA core observation)', () => {
+    assert.equal(deriveGridStatus([collar({ admin_state_str: 'ENCMN_MDE_OFF_GRID' })]), 'disconnected');
+  });
+
+  test('COLLAR: an open MID relay means off-grid', () => {
+    assert.equal(deriveGridStatus([collar({ admin_state_str: '', mid_state: 'open' })]), 'disconnected');
+  });
+
+  test('COLLAR: synchronizing is reported while the house is not yet off-grid by admin state', () => {
+    assert.equal(deriveGridStatus([collar({ grid_state: 'synchronizing' })]), 'synchronizing');
+    assert.equal(deriveGridStatus([collar({ admin_state_str: 'ENCMN_MDE_OFF_GRID', grid_state: 'synchronizing' })]), 'disconnected');
+  });
+
+  test('COLLAR: grid_state is only a last resort', () => {
+    assert.equal(deriveGridStatus([collar({ admin_state_str: undefined, mid_state: undefined, grid_state: 'off_grid' })]), 'disconnected');
+    assert.equal(deriveGridStatus([collar({ admin_state_str: undefined, mid_state: undefined, grid_state: 'on_grid' })]), 'connected');
+    assert.equal(deriveGridStatus([collar({ admin_state_str: undefined, mid_state: undefined, grid_state: undefined })]), 'unknown');
+  });
+
+  test('parseInventory reports the grid controller', () => {
+    assert.equal(parseInventory([ENCHARGE_TIED, collar()]).gridController, true);
+    assert.equal(parseInventory([ENCHARGE_TIED]).gridController, false);
+  });
+
+  test('snapshot: has.gridController is tri-state and grid status follows inventory freshness', () => {
+    const m = modelWith();
+    let snap = m.snapshot(NOW, { fastIntervalSeconds: 15 });
+    assert.equal(snap.has.gridController, null);
+    assert.equal(snap.gridStatus, 'unknown');
+    assert.equal(snap.fields.gridStatus.status, 'unknown');
+
+    m.recordInventory([ENCHARGE_TIED, { type: 'ENPOWER', devices: [{ mains_oper_state: 'open' }] }], NOW);
+    snap = m.snapshot(NOW, { fastIntervalSeconds: 15 });
+    assert.equal(snap.has.gridController, true);
+    assert.equal(snap.gridStatus, 'disconnected');
+    assert.equal(snap.fields.gridStatus.status, 'fresh');
+
+    snap = m.snapshot(NOW + 10 * 60 * 1000, { fastIntervalSeconds: 15 });
+    assert.equal(snap.gridStatus, 'unknown');
+    assert.equal(snap.fields.gridStatus.status, 'stale');
+  });
+
+  test('snapshot: no grid controller without one in the inventory, or when the inventory is absent', () => {
+    const m = modelWith();
+    m.recordInventory([ENCHARGE_TIED], NOW);
+    assert.equal(m.snapshot(NOW, { fastIntervalSeconds: 15 }).has.gridController, false);
+    m.recordInventoryAbsent(NOW + 1);
+    assert.equal(m.snapshot(NOW + 1, { fastIntervalSeconds: 15 }).has.gridController, false);
+  });
+
+  test('snapshot: grid controller without a battery uses controller staleness, not the 30 min absent window', () => {
+    const m = modelWith();
+    m.setFastIntervalMs(15000);
+    // Sunlight Backup: controller present, no ENCHARGE battery
+    m.recordInventory([ENPOWER_ON], NOW);
+    assert.equal(m.snapshot(NOW + 89000, { fastIntervalSeconds: 15 }).fields.gridStatus.status, 'fresh');
+    // At 15 s fast interval, effective controller refresh is 30 s, so 3x = 90 s
+    const stale = m.snapshot(NOW + 91000, { fastIntervalSeconds: 15 });
+    assert.equal(stale.fields.gridStatus.status, 'stale');
+    assert.equal(stale.gridStatus, 'unknown');
+  });
+
+  test('snapshot: grid controller staleness scales up with a slow fast-poll interval', () => {
+    const m = modelWith();
+    m.setFastIntervalMs(120000);
+    m.recordInventory([ENPOWER_ON], NOW);
+    assert.equal(m.snapshot(NOW + 300000, { fastIntervalSeconds: 120 }).fields.gridStatus.status, 'fresh');
+    assert.equal(m.snapshot(NOW + 361000, { fastIntervalSeconds: 120 }).fields.gridStatus.status, 'stale');
   });
 });
 

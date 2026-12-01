@@ -1,0 +1,58 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Grid status",
+    "nl": "Netstatus",
+    "fr": "État du réseau",
+    "de": "Netzstatus"
+  },
+  "description": {
+    "en": "Whether the house runs on the grid or on backup power (off-grid). Requires an IQ System Controller or IQ Meter Collar.",
+    "nl": "Of het huis op het net draait of op noodstroom (off-grid). Vereist een IQ System Controller of IQ Meter Collar.",
+    "fr": "Indique si la maison fonctionne sur le réseau ou sur l'alimentation de secours (hors réseau). Nécessite un IQ System Controller ou un IQ Meter Collar.",
+    "de": "Ob das Haus am Netz oder mit Notstrom (netzunabhängig) läuft. Erfordert einen IQ System Controller oder IQ Meter Collar."
+  },
+  "values": [
+    {
+      "id": "on_grid",
+      "title": {
+        "en": "On-grid",
+        "nl": "Op het net",
+        "fr": "Sur le réseau",
+        "de": "Am Netz"
+      }
+    },
+    {
+      "id": "off_grid",
+      "title": {
+        "en": "Off-grid",
+        "nl": "Off-grid",
+        "fr": "Hors réseau",
+        "de": "Netzunabhängig"
+      }
+    },
+    {
+      "id": "synchronizing",
+      "title": {
+        "en": "Synchronizing with grid",
+        "nl": "Synchroniseren met het net",
+        "fr": "Synchronisation avec le réseau",
+        "de": "Synchronisierung mit dem Netz"
+      }
+    },
+    {
+      "id": "unknown",
+      "title": {
+        "en": "Unknown",
+        "nl": "Onbekend",
+        "fr": "Inconnu",
+        "de": "Unbekannt"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/grid_status.svg"
+}

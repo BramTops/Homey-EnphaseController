@@ -85,6 +85,12 @@
         "credentials_rejected": "Enphase heeft dit e-mailadres en wachtwoord niet geaccepteerd. Controleer op typefouten.",
         "password_required": "Vul het wachtwoord van dit Enphase-account in.",
         "save_settings_failed": "Instellingen opslaan mislukt: Verbindingsfout: __message__"
+      },
+      "grid_status": {
+        "on_grid": "Op het net",
+        "off_grid": "Off-grid",
+        "synchronizing": "Synchroniseren met het net",
+        "unknown": "Onbekend"
       }
     },
     "battery": {
