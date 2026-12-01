@@ -56,6 +56,10 @@ Open the device settings and enter the new password, or use **Repair**. The new 
 
 No. The [Battery](../devices/battery.md) device only monitors.
 
+## Is the Enphase EV Charger supported?
+
+No. Enphase doesn't offer a way to access the EV Charger that the app can use. This will only change if Enphase opens up access to it.
+
 ## Does the app work without internet?
 
 Data comes from the gateway on your local network. The app only needs Enphase's cloud to log in and get a token for the gateway. The token is renewed now and then, so a long internet outage can eventually interrupt the connection.

@@ -52,5 +52,6 @@ The app detects your hardware by itself and only shows what your system supports
 ## Not supported
 
 - **Battery control** (charge/discharge, battery modes): the app only monitors the battery.
+- **Enphase EV Charger** (IQ EV Charger): Enphase offers no local access to the charger. Support will only come if Enphase opens up access.
 - **Homey Cloud**: the app needs Homey Pro, because it connects to the gateway over the local network.
 - **Enphase cloud data**: all data comes from the gateway itself. Enphase's cloud is only used to log in.

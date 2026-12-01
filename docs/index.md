@@ -15,7 +15,8 @@ See the watts. Set the rules.
 [Get it in the Homey App Store](https://homey.app/en-nl/app/nl.creitive.enlighten/){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [Try the test version](https://homey.app/en-nl/app/nl.creitive.enlighten/test/){: .btn .fs-5 .mb-4 .mb-md-0 }
 
-💬 Questions or feedback? Join the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720). 🐞 Found a bug? [Report a problem](report-a-problem.md): create a Diagnostics Report, then open a GitHub issue.
+💬 Questions or feedback? Join the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).<br>
+🐞 Found a bug? [Report a problem](report-a-problem.md).
 {: .fs-4 .mt-4 }
 
 ---
@@ -26,16 +27,14 @@ The app can do more than watch: with the right account and hardware you can **sw
 
 ## Highlights
 
-| | |
-|:--|:--|
-| ☀️ **Live solar power** | Every 15 seconds by default, straight from the gateway on your network. Energy today and lifetime totals. |
-| 🔌 **Grid and home** | Import, export and home consumption, with per-phase values on 3-phase systems. |
-| 🔋 **IQ Battery** | Battery power, charge level and charged/discharged energy, ready for Homey Energy. |
-| 🎛️ **Production control** | Turn production on/off, or limit it: a custom limit, zero export or no production at all. |
-| 🩺 **Panel health** | Per-microinverter power and status, with alerts for offline or underperforming panels. |
-| ⚡ **Power outages** | Know when the house goes off-grid and when it is back on the grid. |
-| 📊 **Dashboard widgets** | Animated energy flow and energy distribution widgets, which can also show data from other brands. |
-| 🏠 **Local** | Everything runs between Homey and the gateway. Enphase's cloud is only used to log in. |
+- ☀️ **Live solar power**: every 15 seconds by default, straight from the gateway on your network. Energy today and lifetime totals.
+- 🔌 **Grid and home**: import, export and home consumption, with per-phase values on 3-phase systems.
+- 🔋 **IQ Battery**: battery power, charge level and charged/discharged energy, ready for Homey Energy.
+- 🎛️ **Production control**: turn production on/off, or limit it (custom limit, zero export or no production at all).
+- 🩺 **Panel health**: per-microinverter power and status, with alerts for offline or underperforming panels.
+- ⚡ **Power outages**: know when the house goes off-grid and when it is back on the grid.
+- 📊 **Dashboard widgets**: animated energy flow and energy distribution widgets, which can also show data from other brands.
+- 🏠 **Local**: everything runs between Homey and the gateway. Enphase's cloud is only used to log in.
 
 {: .hardware }
 Which capabilities you get depends on your gateway, CT clamps, batteries, account type and wiring. The app detects this automatically and only shows what your system supports. See [Hardware and features](guides/hardware.md) for the full overview.
@@ -88,5 +87,5 @@ The latest version is **2.2.0**: off-grid detection with new Flows, and automati
 ## Support
 
 - Questions and feedback: the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
-- Bugs: see [Report a problem](report-a-problem.md). Create a Diagnostics Report **within 15 minutes** of the problem, then open a [GitHub issue](https://github.com/BramTops/Homey-EnphaseController/issues) with the report ID.
+- Bugs: see [Report a problem](report-a-problem.md).
 - If you like the app, you can [sponsor its development](https://github.com/sponsors/BramTops).
