@@ -48,6 +48,14 @@ Panels facing another direction or in partial shade naturally peak lower. Raise 
 
 Check **Last Envoy update** on the device. If the gateway is unreachable, devices keep their last values and only become unavailable after 30 minutes. Check that the gateway is powered and on the network. If its IP address changed, the app normally finds it again by itself; otherwise use **Repair**. See [Data freshness](data-freshness.md#when-the-gateway-doesnt-answer).
 
+## Why isn't the default update interval shorter?
+
+The Envoy gateway has limited hardware. Asking it for data too often can slow it down or make it stop answering for a while. That's why the default [update interval](../getting-started.md#settings-shared-by-all-devices) is 15 seconds and not as short as possible.
+
+The app is careful with the gateway: all devices of one gateway share a single connection, their requests are combined, and the app keeps an eye on the total number of requests.
+
+You can set a shorter interval. If you then see update errors or values that stop updating, make the interval longer again. Other apps (on Homey or elsewhere) that also read from the same gateway add to its load and make this more likely.
+
 ## I changed my Enphase password
 
 Open the device settings and enter the new password, or use **Repair**. The new login is tested first; if it fails, the old one keeps working.

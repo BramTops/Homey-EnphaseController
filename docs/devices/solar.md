@@ -138,7 +138,7 @@ The offset is used the next time *Self-use only* is selected.
 
 **Why change it?**
 - **Shorter** (5–10 s) when Flows must react quickly, for example to switch appliances on solar surplus.
-- **Longer** when your gateway is slow or unresponsive. Short intervals put more load on it.
+- **Longer** when your gateway is slow or unresponsive. Short intervals put more load on it. See [Why not shorter by default?](../guides/faq.md#why-isnt-the-default-update-interval-shorter)
 
 {: .note }
 This only speeds up solar power on a **metered** gateway. Without production CT clamps, solar power follows the microinverters (about every 5 minutes), whatever the interval. Energy totals update every 2 minutes.

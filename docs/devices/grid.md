@@ -101,7 +101,7 @@ Which gateway this device belongs to. Both are filled in during pairing. The app
 
 **Why change it?**
 - **Shorter** (5–10 s) for Flows that react to export or import, like switching on a boiler or car charger when you export. It also makes [off-grid detection](../guides/off-grid.md#how-fast-is-an-outage-detected) faster (about 20 s at 5 s).
-- **Longer** when your gateway is slow or unresponsive.
+- **Longer** when your gateway is slow or unresponsive. See [Why not shorter by default?](../guides/faq.md#why-isnt-the-default-update-interval-shorter)
 
 Energy totals (imported, exported, today) update every 2 minutes, whatever the interval.
 
