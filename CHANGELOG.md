@@ -9,6 +9,12 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 
 All notable changes to the Enphase Controller application for Homey Pro will be documented in this file, grouped by work session (day) and described in a user-centric way.
 
+## 2.2.0 (2026-12-01)
+
+- Detects power outages (off-grid).
+- Adds Flows for off-grid status.
+- Reconnects after Envoy address changes.
+
 ## 2.1.0 (2026-11-18)
 
 - Adds energy distribution widget.
