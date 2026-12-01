@@ -48,6 +48,8 @@ The gateway reports a different set of microinverters than when the [Solar inver
 
 Panels facing another direction or in partial shade naturally peak lower. Raise the **Inverter underperformance** threshold in the [Solar inverters](../devices/inverters.md#settings) settings.
 
+If that panel has no reason to peak lower, it may really be underperforming. Check it for dirt, damage or new shade (for example a grown tree), or have your installer inspect the panel and its microinverter.
+
 ## The values stopped updating
 
 Check **Last Envoy update** on the device. If the gateway is unreachable, devices keep their last values and only become unavailable after 30 minutes. Check that the gateway is powered and on the network. If its IP address changed, the app normally finds it again by itself; otherwise use **Repair**. See [Data freshness](data-freshness.md#when-the-gateway-doesnt-answer).
