@@ -1,14 +1,37 @@
-# Enphase Gateway API Protocols
+---
+title: Gateway API reference
+nav_order: 7
+---
+
+# 🛠️ Enphase gateway API reference
+{: .no_toc }
 
 Local (LAN) and cloud API notes for the Enphase IQ Gateway (Envoy), Ensemble storage (IQ Battery, IQ System Controller) and microinverters.
+{: .fs-6 .fw-300 }
+
+{: .note }
+> **For developers and the curious.** These are the working notes behind Enphase Controller: the endpoints the app uses, what their fields mean, and what is known (or still unknown) about them. You don't need any of this to use the app. Feel free to use it for your own projects; corrections and new observations are welcome as a [GitHub issue](https://github.com/BramTops/Homey-EnphaseController/issues) or pull request.
+>
+> Enphase does not publicly document most of these endpoints. They can change with any firmware update.
+
+<details markdown="block">
+  <summary>Contents</summary>
+  {: .text-delta }
+1. TOC
+{:toc}
+</details>
 
 ## Evidence labels
 
-* **Established**: implemented in `lib/` and used by this app (1.5.x), or stated in Enphase's technical brief ("Accessing IQ Gateway Local APIs or Local UI with Token-Based Authentication", January 2023, gateway software 7.0.x and later; cited as "Enphase brief").
-* **Observed**: seen in a third-party source on one system; not independently confirmed. Main source: `nklerk/nl.nielsdeklerk.enphase` @ `728201bf` (MIT, 2026-08-29), one D8 firmware system, 3-phase, production CT plus net-consumption CT, two IQ Batteries ("nklerk").
-* **(unverified)**: carried over from earlier notes or secondary reading; no evidence in this repo or a pinned source. Do not build on it without a fixture.
+Every statement carries one of these labels, so you know how much to trust it.
 
-Firmware naming used below (D5.x, D7.x, D8.x) comes from earlier notes.
+| Label | Meaning |
+|:--|:--|
+| **Established**{: .label .label-green } | Implemented in the app's `lib/` folder and used in production, or stated in Enphase's technical brief ("Accessing IQ Gateway Local APIs or Local UI with Token-Based Authentication", January 2023, gateway software 7.0.x and later; cited as "Enphase brief"). |
+| **Observed**{: .label .label-yellow } | Seen in a third-party source on one system; not independently confirmed. Main source: `nklerk/nl.nielsdeklerk.enphase` @ `728201bf` (MIT, 2026-08-29), one D8 firmware system, 3-phase, production CT plus net-consumption CT, two IQ Batteries ("nklerk"). |
+| **Unverified**{: .label .label-red } | Carried over from earlier notes or secondary reading; no evidence in this repository or a pinned source. Do not build on it without a fixture (a real captured response). |
+
+Firmware naming used below (D5.x, D7.x, D8.x) comes from earlier notes. Sources such as pyenphase and Home Assistant ("HA core") are cited with the version or commit that was checked.
 
 ---
 
@@ -79,7 +102,7 @@ Array of meters matched by `eid`; each has `activePower` (W, signed), `actEnergy
 * Production meter `activePower` can be slightly negative at night; clamp to 0.
 * **Disabled CTs still report readings (observed, pyenphase fixtures above):** every CT slot from `/ivp/meters` has a readings entry, enabled or not, and a disabled one can show noise. In `8.3.1598_collar` the disabled `evse` CT reported `activePower` -14.6 W, `actEnergyDlvd` 123 Wh and a negative `actEnergyRcvd` (-19.7 Wh). Only read an eid whose `/ivp/meters` entry is `state: "enabled"`. The readings can also include an eid that `/ivp/meters` does not list (`1023410688`, all zeros); pyenphase ignores it.
 
-**Per phase (`channels[]`).** On a 3-phase gateway each meter's `channels` has one entry per phase with its own `activePower` and `voltage` (plus `current`, `pwrFactor` and energy counters). Observed (pull request #4 of this repo, one IQ Gateway Metered, 3-phase, firmware D8.3.5289, 2026-08-16): per-phase `activePower` of the production and net-consumption meters matched `/ivp/livedata/status` within about 10 W (5035 W PV: 1888 / 242 / 2904 W against 1888 / 237 / 2910 W), and the channels sum to the meter total. nklerk's system (section Evidence labels) is also 3-phase but this was not checked against its data.
+**Per phase (`channels[]`).** On a 3-phase gateway each meter's `channels` has one entry per phase with its own `activePower` and `voltage` (plus `current`, `pwrFactor` and energy counters). Observed ([pull request #4](https://github.com/BramTops/Homey-EnphaseController/pull/4) of this repository, one IQ Gateway Metered, 3-phase, firmware D8.3.5289, 2026-08-16): per-phase `activePower` of the production and net-consumption meters matched `/ivp/livedata/status` within about 10 W (5035 W PV: 1888 / 242 / 2904 W against 1888 / 237 / 2910 W), and the channels sum to the meter total. nklerk's system (section Evidence labels) is also 3-phase but this was not checked against its data.
 * The app maps channel index 0, 1, 2 to L1, L2, L3. That order is **assumed**, not documented; the gateway does not label the phases. A meter with fewer than two channels (or none) counts as single-phase. A split-phase (two-leg) system would show two channels; (unverified: no sample).
 * Same signs as the totals: net-consumption + import, - export. Solar per phase is clamped to 0 like the total.
 * Voltage is read from the net-consumption meter only. Whether the production meter's channel voltages equal it is (unverified).
@@ -116,7 +139,7 @@ Same gateway: 0.3-3 s. `current_network` { `ssid`, `status`, `ip_address`, `gate
 
 ### 3.5 Other local endpoints in the Enphase brief (not used by the app)
 * `GET /ivp/livedata/status` - live meter data in **milliwatts**: `meters.soc`, `enc_agg_soc`, `enc_agg_energy`, `acb_agg_soc`, `backup_soc`, `main_relay_state`, `gen_relay_state`, and `pv` / `storage` / `grid` / `load` / `generator` blocks with `agg_p_mw`, `agg_s_mva` (and per-phase `_ph_a/b/c_`). In the brief's sample, `pv` 329549 and `load` 108749 give `storage.agg_p_mw` = -220800: storage **negative while charging, positive while discharging**, which matches the raw `/ivp/ensemble/power` sign below. Also returns MQTT/connection state and counters.
-  * Observed (pull request #4 of this repo, IQ Gateway Metered, 3-phase, firmware D8.3.5289, 2026-08-16; not independently confirmed): with `sc_stream` reporting `disabled` and the notice "Last available status data shown. Live stream not enabled.", the payload is still refreshed: polled every 15 s, `last_update` advanced by exactly 15 s with the per-phase values moving. The stream toggle controls the MQTT push, not the snapshot refresh. The call took 0.16-0.18 s for 3.6 kB, against 1.06-2.04 s for `/production.json` on the same gateway. Not used by the app: the per-phase PV and grid values it offers are already in the `channels` of `/ivp/meters/readings` (section 3.2), which the fast tier fetches anyway. Its `load` block is the one thing not available there, and the app derives that itself.
+  * Observed ([pull request #4](https://github.com/BramTops/Homey-EnphaseController/pull/4) of this repository, IQ Gateway Metered, 3-phase, firmware D8.3.5289, 2026-08-16; not independently confirmed): with `sc_stream` reporting `disabled` and the notice "Last available status data shown. Live stream not enabled.", the payload is still refreshed: polled every 15 s, `last_update` advanced by exactly 15 s with the per-phase values moving. The stream toggle controls the MQTT push, not the snapshot refresh. The call took 0.16-0.18 s for 3.6 kB, against 1.06-2.04 s for `/production.json` on the same gateway. Not used by the app: the per-phase PV and grid values it offers are already in the `channels` of `/ivp/meters/readings` (section 3.2), which the fast tier fetches anyway. Its `load` block is the one thing not available there, and the app derives that itself.
 * `GET /ivp/meters/reports/consumption` - active/reactive/apparent power and cumulative energy of the load circuits (`cumulative` plus per-line `lines`, `reportType` `net-consumption`). Updates every 5 minutes.
 
 ---

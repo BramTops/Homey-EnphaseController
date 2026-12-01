@@ -12,3 +12,4 @@ test/
 
 # Widget preview source screenshots (reference only)
 widgets/*/preview-*-screenshot.png
+docs/

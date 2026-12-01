@@ -1,3 +1,8 @@
+---
+title: Changelog
+nav_order: 8
+---
+
 # Changelog
 
 <!--
@@ -7,7 +12,7 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 - .homeychangelog.json: no "- " prefixes, items separated by " \n", both `en` and `nl`.
 -->
 
-All notable changes to the Enphase Controller application for Homey Pro will be documented in this file, grouped by work session (day) and described in a user-centric way.
+All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 ## 2.2.0 (2026-12-01)
 

@@ -1,0 +1,85 @@
+---
+title: Getting started
+nav_order: 2
+---
+
+# Getting started
+{: .no_toc }
+
+Add your Enphase system to Homey in a few minutes.
+{: .fs-6 .fw-300 }
+
+<details open markdown="block">
+  <summary>On this page</summary>
+  {: .text-delta }
+1. TOC
+{:toc}
+</details>
+
+---
+
+## What you need
+
+- A **Homey Pro** (the app runs locally and is not available for Homey Cloud).
+- An **Enphase IQ Gateway / Envoy** on the same network as Homey.
+- The **email address and password of your Enphase account**. The gateway only accepts local connections with a token from Enphase, so the app logs in once with your account to get one. After that, all data comes from the gateway on your network.
+
+## Which Enphase account?
+
+The type of account decides what the app is allowed to do.
+
+| Account | Monitoring | Production on/off | Production limiting |
+|:--|:--:|:--:|:--:|
+| **Owner** (homeowner) | ✅ | ❌ | ❌ |
+| **Installer / DIY** (maintainer) | ✅ | ✅ | ✅ when the gateway supports it |
+
+With an owner account, everything is read-only. You still get all the measurements, Insights, Homey Energy, widgets and alerts.
+
+{: .note }
+The account type is checked on every login. If you switch accounts later (in the device settings, or with **Repair**), the controls are added or removed automatically. The **Control access** value on the [Enphase Solar](devices/solar.md#status-values) device shows which mode is active.
+
+## Adding your first device
+
+1. In Homey, go to **Devices → +** and choose **Enphase Controller**.
+2. Pick **Enphase Solar**. Start with this one: the [Solar inverters](devices/inverters.md) device needs it.
+3. The app looks for your gateway on the network. When it finds it, the **serial number and IP address are filled in for you**. If it doesn't, enter them yourself: the serial is on the gateway's label, the IP address is in your router's device list.
+4. Enter your **Enphase email and password** and choose **Authenticate**.
+5. The app connects to the gateway and tells you whether you have **control** (installer/DIY) or **read-only** (owner) access.
+6. Add the device.
+
+During pairing the app also checks:
+
+- **Production limiting**: on a metered gateway with an installer/DIY account, it tests whether the gateway accepts production limits. The test briefly writes a setting and puts your original setting back straight away. See [Production control](guides/production-control.md).
+- **Unwired production meter**: some gateways say they have a production meter while no CT clamps are installed. Solar power would then stay around 0 W. The app detects this and turns on [Ignore production meter](devices/solar.md#settings) for you.
+
+## Adding more devices
+
+Add [Enphase Grid](devices/grid.md), [Enphase Battery](devices/battery.md) and [Enphase Solar inverters](devices/inverters.md) the same way. **Your validated account is remembered**, so you don't need to type your email and password again.
+
+{: .tip }
+All devices of one gateway share a single connection. Adding more devices does not put more load on the gateway than needed.
+
+**More than one gateway?** That works too. Add a separate set of devices for each gateway.
+
+## Settings shared by all devices
+
+Each gateway device (Solar, Grid, Battery) has these settings:
+
+| Setting | What it does |
+|:--|:--|
+| **Email address / Password** | The Enphase account used for this gateway. Leave the password empty to keep the saved one. Only enter it after changing your password at Enphase, or to switch accounts. |
+| **Serial number / Local IP address** | The gateway this device belongs to. Use an IP address (for example `10.0.0.123`), not a hostname. |
+| **Update interval** | How often live values are read, from 5 to 120 seconds (default **15**). Shorter intervals give faster updates but put more load on the gateway. When devices of the same gateway have different intervals, the fastest one is used. |
+
+## Changing the connection: Repair
+
+If your password changed or the gateway moved, open the device and choose **Repair** (available for Solar, Grid and Solar inverters). It runs the same steps as pairing and keeps your device, Flows and Insights. The other way is to change the settings directly.
+
+{: .note }
+**New IP address?** Since version 2.2 the app finds the gateway again by itself when your router gives it a new IP address. Repair is only needed when automatic discovery doesn't work on your network. Giving the gateway a fixed IP address in your router is still the most reliable option.
+
+## Next steps
+
+- Look at what each device can do: [Solar](devices/solar.md), [Grid](devices/grid.md), [Battery](devices/battery.md), [Solar inverters](devices/inverters.md).
+- Put the [dashboard widgets](widgets.md) on your Homey dashboard.
+- Coming from an older version? Replace the [legacy devices](devices/legacy.md).

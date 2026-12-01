@@ -16,7 +16,7 @@ const {
 } = require('../lib/energyModel');
 
 // Shapes follow /ivp/meters, /ivp/meters/readings, /ivp/ensemble/power and /ivp/ensemble/inventory as documented in
-// docs/PROTOCOLS.md and observed on real gateways; values are small synthetic examples.
+// docs/protocols.md and observed on real gateways; values are small synthetic examples.
 const meter = (eid, measurementType, state = 'enabled') => ({ eid, measurementType, state });
 const CT_FULL = [
   meter(704643328, 'production'),
@@ -207,7 +207,7 @@ test.describe('parseInventory and deriveGridStatus', () => {
 });
 
 // COLLAR and C6 shapes follow pyenphase fixture 8.3.1598_collar (ivp_ensemble_inventory); ENPOWER fields follow
-// pyenphase models/enpower.py and the values in docs/PROTOCOLS.md.
+// pyenphase models/enpower.py and the values in docs/protocols.md.
 const ENPOWER_ON = {
   type: 'ENPOWER',
   devices: [{

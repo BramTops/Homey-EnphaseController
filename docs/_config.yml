@@ -1,0 +1,45 @@
+title: Enphase Controller
+description: Documentation for the Enphase Controller app for Homey Pro. Solar, battery and grid from your Enphase Envoy, live in Homey.
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+
+color_scheme: enphase
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Back to top"
+
+aux_links:
+  "Homey App Store":
+    - "https://homey.app/en-nl/app/nl.creitive.enlighten/"
+  "GitHub":
+    - "https://github.com/BramTops/Homey-EnphaseController"
+aux_links_new_tab: true
+
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/BramTops/Homey-EnphaseController"
+gh_edit_branch: "main"
+gh_edit_source: docs
+gh_edit_view_mode: "tree"
+
+footer_content: "Enphase Controller is an independent app and is not affiliated with Enphase Energy."
+
+callouts_level: quiet
+callouts:
+  note:
+    title: Note
+    color: blue
+  tip:
+    title: Tip
+    color: green
+  important:
+    title: Important
+    color: yellow
+  warning:
+    title: Warning
+    color: red
+  hardware:
+    title: Hardware dependent
+    color: purple
