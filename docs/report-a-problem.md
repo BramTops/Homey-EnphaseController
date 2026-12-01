@@ -6,7 +6,7 @@ nav_order: 6
 # 🐞 Report a problem
 {: .no_toc }
 
-Found a bug? A Diagnostics Report plus a GitHub issue is the fastest way to get it fixed.
+Found a bug? Send a Diagnostics Report, then report the problem on GitHub (preferred) or on the Homey Community forum.
 {: .fs-6 .fw-300 }
 
 <details open markdown="block">
@@ -21,7 +21,8 @@ Found a bug? A Diagnostics Report plus a GitHub issue is the fastest way to get 
 ## Before you start
 
 - Check the [FAQ and troubleshooting](guides/faq.md) page. Your question may already be answered there.
-- For questions, ideas and feedback, use the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720). [GitHub issues](https://github.com/BramTops/Homey-EnphaseController/issues) are for bugs.
+- For questions, ideas and feedback, use the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
+- Bugs are preferably reported as a [GitHub issue](https://github.com/BramTops/Homey-EnphaseController/issues). Posting on the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) is also fine. Either way, a Diagnostics Report is required.
 
 ## Step 1: Create a Diagnostics Report
 
@@ -34,7 +35,7 @@ A Diagnostics Report sends the app's recent logs to the developer. It shows what
 
 [Open your Homey at my.homey.app](https://my.homey.app/){: .btn .btn-primary .mb-2 }
 
-Or use the **Homey app** on your phone or tablet. Then:
+Then:
 
 1. Go to **Settings** (⚙️) → **Apps**.
 2. Open **Enphase Controller**.
@@ -46,9 +47,11 @@ Or use the **Homey app** on your phone or tablet. Then:
 {: .tip }
 Can't find the report ID anymore? Create a new report: as long as you're still within 15 minutes of the problem, that works just as well.
 
-## Step 2: Open a GitHub issue
+## Step 2: Report the problem
 
-Go to [GitHub issues](https://github.com/BramTops/Homey-EnphaseController/issues) and choose **New issue**. You need a free GitHub account.
+**Preferred:** go to [GitHub issues](https://github.com/BramTops/Homey-EnphaseController/issues) and choose **New issue**. You need a free GitHub account.
+
+**Alternative:** post on the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
 
 Include:
 
@@ -63,8 +66,8 @@ Include:
 | **Screenshots**, if they help | The device, a setting or an error message |
 
 {: .important }
-**Always mention the report ID in the issue.** Without it the report can't be matched to your issue, and the logs are what make the problem solvable.
+**Always mention the report ID.** Without it the report can't be matched to your issue or post, and the logs are what make the problem solvable.
 
 ## What happens next
 
-The report is matched to your issue through the report ID. If more information is needed, you'll get a reply on the issue, so keep an eye on your GitHub notifications. Once it's fixed, the fix is usually available in the [test version](https://homey.app/en-nl/app/nl.creitive.enlighten/test/) first, and later in the [App Store version](https://homey.app/en-nl/app/nl.creitive.enlighten/). Releases are listed in the [changelog](changelog.md).
+The report is matched to your issue or post through the report ID. If more information is needed, you'll get a reply there, so keep an eye on your GitHub or forum notifications. Once it's fixed, the fix is usually available in the [test version](https://homey.app/en-nl/app/nl.creitive.enlighten/test/) first, and later in the [App Store version](https://homey.app/en-nl/app/nl.creitive.enlighten/). Releases are listed in the [changelog](changelog.md).

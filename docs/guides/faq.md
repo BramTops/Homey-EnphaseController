@@ -74,4 +74,4 @@ Data comes from the gateway on your local network. The app only needs Enphase's 
 
 ## Where do I report a problem?
 
-Questions and feedback go to the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720). For bugs, follow [Report a problem](../report-a-problem.md): create a Diagnostics Report within 15 minutes of the problem, then open a GitHub issue with its report ID.
+Questions and feedback go to the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720). For bugs, follow [Report a problem](../report-a-problem.md): create a Diagnostics Report within 15 minutes of the problem, then report it with its report ID on GitHub (preferred) or the Community topic.
