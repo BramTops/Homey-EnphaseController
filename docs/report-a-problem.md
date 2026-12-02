@@ -1,6 +1,6 @@
 ---
 title: Report a problem
-nav_order: 6
+nav_order: 7
 ---
 
 # 🐞 Report a problem
@@ -20,7 +20,7 @@ Found a bug? Send a Diagnostics Report, then report the problem on GitHub (prefe
 
 ## Before you start
 
-- Check the [FAQ and troubleshooting](guides/faq.md) page. Your question may already be answered there.
+- Check the [FAQ and troubleshooting](faq.md) page. Your question may already be answered there.
 - For questions, ideas and feedback, use the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
 - Bugs are preferably reported as a [GitHub issue](https://github.com/BramTops/Homey-EnphaseController/issues). Posting on the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) is also fine. Either way, a Diagnostics Report is required.
 

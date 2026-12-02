@@ -27,14 +27,14 @@ The app can do more than watch: with the right account and hardware you can **sw
 
 ## Highlights
 
-- ☀️ **Live solar power**: every 15 seconds by default, straight from the gateway on your network. Energy today and lifetime totals.
-- 🔌 **Grid and home**: import, export and home consumption, with per-phase values on 3-phase systems.
-- 🔋 **IQ Battery**: battery power, charge level and charged/discharged energy, ready for Homey Energy.
-- 🎛️ **Production control**: turn production on/off, or limit it (custom limit, zero export or no production at all).
-- 🩺 **Panel health**: per-microinverter power and status, with alerts for offline or underperforming panels.
-- ⚡ **Power outages**: know when the house goes off-grid and when it is back on the grid.
-- 📊 **Dashboard widgets**: animated energy flow and energy distribution widgets, which can also show data from other brands.
-- 🏠 **Local**: everything runs between Homey and the gateway. Enphase's cloud is only used to log in.
+- **Live solar power**: every 15 seconds by default, straight from the gateway on your network. Energy today and lifetime totals.
+- **Grid and home**: import, export and home consumption, with per-phase values on 3-phase systems.
+- **IQ Battery**: battery power, charge level and charged/discharged energy, ready for Homey Energy.
+- **Production control**: turn production on/off, or limit it (custom limit, zero export or no production at all).
+- **Panel health**: per-microinverter power and status, with alerts for offline or underperforming panels.
+- **Power outages**: know when the house goes off-grid and when it is back on the grid.
+- **Dashboard widgets**: animated energy flow and energy distribution widgets, which can also show data from other brands.
+- **Local**: everything runs between Homey and the gateway. Enphase's cloud is only used to log in.
 
 {: .hardware }
 Which capabilities you get depends on your gateway, CT clamps, batteries, account type and wiring. The app detects this automatically and only shows what your system supports. See [Hardware and features](guides/hardware.md) for the full overview.
@@ -78,7 +78,7 @@ The full walkthrough, including which Enphase account to use, is in [Getting sta
 - [Panel health alerts](devices/inverters.md#panel-health-alerts): offline and underperforming panels.
 - [Dashboard widgets](widgets.md): energy flow and distribution, including other brands.
 - [Updates and data freshness](guides/data-freshness.md): how fast values update and what happens when the gateway is unreachable.
-- [FAQ and troubleshooting](guides/faq.md): common questions and solutions.
+- [FAQ and troubleshooting](faq.md): common questions and solutions.
 
 **For developers:** the [Gateway API reference](protocols.md) documents the local Enphase gateway endpoints this app uses, with what is known and what is still uncertain.
 

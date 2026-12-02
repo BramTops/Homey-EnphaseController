@@ -69,7 +69,7 @@ Which gateway this device belongs to. Both are filled in during pairing. The app
 
 **How it works:** how often battery power and charge level are read: 5 to 120 seconds, default 15. All devices of one gateway share a single connection, and the **fastest interval of those devices is used for all of them**.
 
-**Why change it?** Shorter for Flows that respond to the battery charging or discharging; longer when your gateway is slow or unresponsive (see [Why not shorter by default?](../guides/faq.md#why-isnt-the-default-update-interval-shorter)). Charge level changes slowly, so the default is fine for most uses.
+**Why change it?** Shorter for Flows that respond to the battery charging or discharging; longer when your gateway is slow or unresponsive (see [Why not shorter by default?](../faq.md#why-isnt-the-default-update-interval-shorter)). Charge level changes slowly, so the default is fine for most uses.
 
 ## Flow cards
 
