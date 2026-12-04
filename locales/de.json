@@ -193,7 +193,11 @@
       "btn_save_changes": "Änderungen speichern",
       "warning_no_gridpower_but_homepower": "Die Netzleistungsüberwachung (net-consumption) ist nicht aktiv, die Überwachung des Hausverbrauchs (total-consumption) dagegen schon. Homey kann die Leistung des Hausverbrauchs trotzdem erfassen.",
       "warning_no_gridpower": "Die Netzleistungsüberwachung (net-consumption) ist nicht aktiv, oder an diesem Gateway sind keine Stromwandler installiert. Homey kann Netzbezug und Netzeinspeisung nicht erfassen.",
-      "notice_production_meter_ignored": "Es wurden keine Produktions-Stromwandler erkannt: Der Produktionszähler misst nur Rauschen, während die Wechselrichter produzieren. „Produktionszähler ignorieren“ wurde aktiviert, daher stammt die Solarleistung von den Mikrowechselrichtern. Sie können dies in den Geräteeinstellungen ändern."
+      "notice_production_meter_ignored": "Es wurden keine Produktions-Stromwandler erkannt: Der Produktionszähler misst nur Rauschen, während die Wechselrichter produzieren. „Produktionszähler ignorieren“ wurde aktiviert, daher stammt die Solarleistung von den Mikrowechselrichtern. Sie können dies in den Geräteeinstellungen ändern.",
+      "repair_ip_updated": "Neue IP-Adresse in Ihrem Netzwerk automatisch erkannt (vorher __oldIp__)",
+      "repair_deprecated_title": "Veralteter Gerätetreiber",
+      "repair_deprecated_body": "Dieser alte Gerätetreiber ist veraltet und unterstützt die Reparatur nicht mehr. Entfernen Sie dieses Gerät, fügen Sie das neue Gerät __replacement__ hinzu und aktualisieren Sie betroffene Flows.",
+      "btn_close": "Schließen"
     },
     "error": {
       "legacy_solar_conflict": "Für dieses Gateway existiert bereits ein Gerät vom Typ Envoy-Gateway (Legacy) oder Enphase Solar (Legacy). Entfernen Sie zuerst das alte Gerät, koppeln Sie erneut und bauen Sie dann Ihre Flows mit dem neuen Enphase Solar-Gerät neu auf."

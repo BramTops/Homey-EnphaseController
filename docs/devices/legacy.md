@@ -13,7 +13,7 @@ Older device types that are being retired, and how to replace them.
 ---
 
 {: .warning }
-These devices are **deprecated** and **will be removed in a future version** of the app. They still work, but get no new features or fixes. When they are removed, Flows that use them stop working.
+These devices are **deprecated** and **will be removed in a future version** of the app. They still work, but get no new features or fixes (and **Repair** only shows a reminder to replace them). When they are removed, Flows that use them stop working.
 
 {: .note }
 While the legacy devices are being retired, the current devices can still get small changes that need you to fix a Flow, such as a renamed energy value. The app keeps these rare and moves your devices over by itself, but a Flow card that uses the changed value may need to be selected again. Insights history of a changed value starts again from that moment.

@@ -3,6 +3,7 @@
 const Homey = require('homey');
 
 const PairingHelper = require('../../lib/PairingHelper');
+const RepairHelper = require('../../lib/RepairHelper');
 
 class BatteryDriver extends Homey.Driver {
 
@@ -11,7 +12,6 @@ class BatteryDriver extends Homey.Driver {
   }
 
   // Read-only: pairing never writes settings; missing/undetectable battery only warns (never blocks).
-  // No repair flow: uses the same credential/IP settings keys as the other drivers, editable in device settings.
   async onPair(session) {
     PairingHelper.setupPairingSession(this, session, {
       deviceNameKey: 'driver.battery.name',
@@ -21,6 +21,12 @@ class BatteryDriver extends Homey.Driver {
       blockLegacySolar: false,
       probeBattery: true,
       reuseKey: 'battery',
+    });
+  }
+
+  async onRepair(session, device) {
+    RepairHelper.setupRepairSession(this, session, device, {
+      errorPrefix: 'driver.battery',
     });
   }
 

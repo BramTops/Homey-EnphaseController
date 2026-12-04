@@ -426,7 +426,14 @@ class GridDevice extends Homey.Device {
     await this.applySettingsChange(newSettings, changedKeys, oldSettings);
   }
 
-  // Shared by onSettings and the repair flow because device.setSettings() does not trigger onSettings.
+  // Called by RepairHelper after login_repair already validated the gateway connection (avoids a second login).
+  async applyRepairedConnection(newSettings, { token }) {
+    await this.setStoreValue('enphase_token', token);
+    this.initApi(newSettings, token);
+    this.registerWithApp(newSettings.envoy_serial);
+    this.homey.app.triggerImmediatePoll(newSettings.envoy_serial);
+  }
+
   async applySettingsChange(newSettings, changedKeys, oldSettings = this.getSettings()) {
     this.log('Device settings were modified:', JSON.stringify(changedKeys));
 

@@ -967,6 +967,11 @@
         "meterPowerImportedCapability": "meter_power.charged",
         "meterPowerExportedCapability": "meter_power.discharged"
       },
+      "repair": [
+        {
+          "id": "repair"
+        }
+      ],
       "pair": [
         {
           "id": "start"
@@ -1151,6 +1156,11 @@
           }
         }
       },
+      "repair": [
+        {
+          "id": "repair"
+        }
+      ],
       "pair": [
         {
           "id": "start"
@@ -1814,6 +1824,11 @@
         "cumulativeImportedCapability": "meter_power",
         "cumulativeExportedCapability": "meter_power.produced"
       },
+      "repair": [
+        {
+          "id": "repair"
+        }
+      ],
       "pair": [
         {
           "id": "start"

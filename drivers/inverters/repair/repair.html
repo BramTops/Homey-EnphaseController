@@ -9,22 +9,22 @@
     :root {
       color-scheme: light dark;
       --homey-su: 4px;
-      
+
       --card-bg: rgba(255, 255, 255, 0.03);
       --card-border: rgba(255, 255, 255, 0.08);
       --input-bg: rgba(255, 255, 255, 0.06);
       --input-border: rgba(255, 255, 255, 0.15);
-      
+
       --focus-border: #f0b400;
-      
+
       --badge-ok-bg: rgba(34, 197, 94, 0.12);
       --badge-ok-border: rgba(34, 197, 94, 0.25);
       --badge-ok-text: #4ade80;
-      
+
       --badge-warning-bg: rgba(234, 88, 12, 0.12);
       --badge-warning-border: rgba(234, 88, 12, 0.25);
       --badge-warning-text: #fb923c;
-      
+
       --badge-error-bg: rgba(239, 68, 68, 0.12);
       --badge-error-border: rgba(239, 68, 68, 0.25);
       --badge-error-text: var(--homey-text-color-error);
@@ -36,17 +36,17 @@
         --card-border: rgba(0, 0, 0, 0.08);
         --input-bg: #ffffff;
         --input-border: #d1d5db;
-        
+
         --focus-border: #fb923c;
-        
+
         --badge-ok-bg: rgba(220, 252, 231, 0.6);
         --badge-ok-border: #bbf7d0;
         --badge-ok-text: #15803d;
-        
+
         --badge-warning-bg: rgba(255, 237, 213, 0.6);
         --badge-warning-border: #fed7aa;
         --badge-warning-text: #c2410c;
-        
+
         --badge-error-bg: rgba(254, 226, 226, 0.6);
         --badge-error-border: #fca5a5;
         --badge-error-text: #b91c1c;
@@ -262,7 +262,7 @@
 
       <div class="card">
         <h2 class="card-title">Diagnostics Thresholds</h2>
-        
+
         <div class="form-group">
           <label for="underperf-slider">Underperformance Alert Threshold</label>
           <div class="slider-container">
@@ -291,55 +291,55 @@
       document.getElementById('loading').style.display = 'block';
       document.getElementById('content').style.display = 'none';
 
-      Homey.emit('get_repair_data', {}, function(err, result) {
+      Homey.emit('get_repair_data', {}, function (err, result) {
         document.getElementById('loading').style.display = 'none';
-        
+
         if (err) {
-          alert('Failed to load logs: ' + err.message);
+          Homey.alert('Failed to load logs: ' + err.message);
           return;
         }
 
         document.getElementById('content').style.display = 'block';
 
-        const tbody = document.getElementById('inverter-rows');
+        var tbody = document.getElementById('inverter-rows');
         tbody.innerHTML = '';
 
         if (!result.inverters || result.inverters.length === 0) {
           tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No panels found. Please ensure pairing was successful.</td></tr>';
         } else {
-          result.inverters.forEach(function(inv) {
-            const tr = document.createElement('tr');
-            
-            let badgeClass = 'ok';
-            let statusLabel = inv.status || 'OK';
+          result.inverters.forEach(function (inv) {
+            var tr = document.createElement('tr');
+
+            var badgeClass = 'ok';
+            var statusLabel = inv.status || 'OK';
             if (statusLabel === 'Warning' || statusLabel === 'Underperforming') {
               badgeClass = 'warning';
             } else if (statusLabel === 'Error' || statusLabel === 'Offline') {
               badgeClass = 'error';
             }
 
-            let alertSpan = '';
+            var alertSpan = '';
             if (inv.alert) {
-              alertSpan = `<span class="alert-row">⚠️ ${inv.alert.message}</span>`;
+              alertSpan = '<span class="alert-row">⚠️ ' + inv.alert.message + '</span>';
             }
 
-            tr.innerHTML = `
-              <td>Inverter ${inv.index}</td>
-              <td><code>${inv.serial}</code></td>
-              <td><strong>${inv.lastReportWatts} W</strong></td>
-              <td>${inv.meter_power_today.toFixed(2)} kWh</td>
-              <td>${inv.maxReportWatts} W</td>
-              <td>
-                <span class="status-badge ${badgeClass}">${statusLabel}</span>
-                ${alertSpan}
-              </td>
-            `;
+            var todayKwh = (Number(inv.meter_power_today) || 0).toFixed(2);
+            tr.innerHTML = ''
+              + '<td>Inverter ' + inv.index + '</td>'
+              + '<td><code>' + inv.serial + '</code></td>'
+              + '<td><strong>' + inv.lastReportWatts + ' W</strong></td>'
+              + '<td>' + todayKwh + ' kWh</td>'
+              + '<td>' + inv.maxReportWatts + ' W</td>'
+              + '<td>'
+              + '  <span class="status-badge ' + badgeClass + '">' + statusLabel + '</span>'
+              + '  ' + alertSpan
+              + '</td>';
             tbody.appendChild(tr);
           });
         }
 
         if (result.settings) {
-          const threshold = result.settings.underperformanceThreshold || 15;
+          var threshold = result.settings.underperformanceThreshold || 15;
           document.getElementById('underperf-slider').value = threshold;
           document.getElementById('underperf-val').innerText = threshold + '%';
           document.getElementById('stale-input').value = result.settings.staleTimeout || 24;
@@ -352,41 +352,40 @@
     }
 
     function saveSettings() {
-      const underperf = document.getElementById('underperf-slider').value;
-      const stale = document.getElementById('stale-input').value;
+      var underperf = document.getElementById('underperf-slider').value;
+      var stale = document.getElementById('stale-input').value;
 
       Homey.showLoadingOverlay();
 
       Homey.emit('save_settings', {
         underperformanceThreshold: Number(underperf),
         staleTimeout: Number(stale)
-      }, function(err, result) {
+      }, function (err) {
         Homey.hideLoadingOverlay();
         if (err) {
-          alert('Failed to save settings: ' + err.message);
+          Homey.alert('Failed to save settings: ' + err.message);
         } else {
-          Homey.close();
+          Homey.done();
         }
       });
     }
 
     function clearAlerts() {
-      if (confirm('Are you sure you want to clear all active alerts? This resets the panel status to OK until the next diagnostics check.')) {
+      Homey.confirm('Are you sure you want to clear all active alerts? This resets the panel status to OK until the next diagnostics check.', null, function (err, ok) {
+        if (err || !ok) return;
         Homey.showLoadingOverlay();
-        Homey.emit('clear_alerts', {}, function(err, result) {
+        Homey.emit('clear_alerts', {}, function (clearErr) {
           Homey.hideLoadingOverlay();
-          if (err) {
-            alert('Failed to clear alerts: ' + err.message);
+          if (clearErr) {
+            Homey.alert('Failed to clear alerts: ' + clearErr.message);
           } else {
             loadData();
           }
         });
-      }
+      });
     }
 
-    onHomeyReady(function() {
-      loadData();
-    });
+    loadData();
   </script>
 
 </body>

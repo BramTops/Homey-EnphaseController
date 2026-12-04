@@ -220,6 +220,46 @@ class EnphaseController extends Homey.App {
     return out;
   }
 
+  // Propagate a repaired IP/account/token/role to sibling devices sharing the same gateway serial.
+  async propagateGatewayConnection(serial, {
+    ip, userEmail, token, isMaintainer, excludeDevice = null,
+  } = {}) {
+    if (!serial) return;
+    const paired = this._pairedDevices(serial);
+    for (const dev of paired) {
+      if (dev === excludeDevice) continue;
+      try {
+        const devSettings = dev.getSettings() || {};
+        const settingsPatch = {};
+        if (ip && typeof devSettings.envoy_ip === 'string' && devSettings.envoy_ip !== ip) {
+          settingsPatch.envoy_ip = ip;
+        }
+        if (userEmail && typeof devSettings.user_email === 'string' && devSettings.user_email.toLowerCase() !== userEmail.toLowerCase()) {
+          settingsPatch.user_email = userEmail;
+          if (typeof devSettings.password === 'string' && devSettings.password) {
+            settingsPatch.password = '';
+          }
+        }
+        if (Object.keys(settingsPatch).length > 0) {
+          this.log(`Propagating repaired settings (${Object.keys(settingsPatch).join(', ')}) to sibling device: ${dev.getName()}`);
+          await dev.setSettings(settingsPatch);
+        }
+      } catch (err) {
+        this.error(`Failed to propagate settings to device ${dev.getName()}:`, err.message);
+      }
+      if (token) {
+        await dev.setStoreValue('enphase_token', token).catch((err) => {
+          this.error(`Failed to propagate token to device ${dev.getName()}:`, err.message);
+        });
+      }
+      if (typeof isMaintainer === 'boolean' && typeof dev.updateRole === 'function') {
+        await Promise.resolve(dev.updateRole(isMaintainer)).catch((err) => {
+          this.error(`Failed to propagate role to device ${dev.getName()}:`, err.message);
+        });
+      }
+    }
+  }
+
   // One client (one JWT, one cached session cookie) serves every device on a serial: the gateway has few
   // concurrent session/connection slots, and separate clients would log in over each other.
   getApiInstance({

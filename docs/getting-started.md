@@ -91,7 +91,7 @@ Each gateway device (Solar, Grid, Battery) has these settings:
 
 ## Changing the connection: Repair
 
-If your password changed or the gateway moved, open the device and choose **Repair** (available for Solar, Grid and Solar inverters). It runs the same steps as pairing and keeps your device, Flows and Insights. The other way is to change the settings directly.
+If your password changed or the gateway moved, open the device and choose **Repair** (available for Solar, Grid, Battery and Solar inverters). For gateway devices, Repair looks for a new IP address on your network automatically, lets you leave the password empty to keep the saved one, and updates all devices on the same gateway while keeping your Flows and Insights. The other way is to change the settings directly.
 
 {: .note }
 **New IP address?** Since version 2.2 the app finds the gateway again by itself when your router gives it a new IP address. Repair is only needed when automatic discovery doesn't work on your network. Giving the gateway a fixed IP address in your router is still the most reliable option.

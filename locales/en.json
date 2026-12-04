@@ -186,7 +186,11 @@
       "btn_add_battery": "Add Battery to Homey",
       "warning_no_battery": "No battery was detected on this gateway. You can still add the device, but it will not show any data until a battery is available.",
       "warning_battery_unknown": "Battery detection failed, so it is unknown whether a battery is installed. You can still add the device.",
-      "notice_production_meter_ignored": "No production CT clamps were detected: the production meter only reads noise while the inverters produce. \"Ignore production meter\" was enabled, so solar power comes from the microinverters. You can change this in the device settings."
+      "notice_production_meter_ignored": "No production CT clamps were detected: the production meter only reads noise while the inverters produce. \"Ignore production meter\" was enabled, so solar power comes from the microinverters. You can change this in the device settings.",
+      "repair_ip_updated": "New IP auto-detected on your network (was __oldIp__)",
+      "repair_deprecated_title": "Legacy device driver",
+      "repair_deprecated_body": "This legacy driver is deprecated and no longer supports Repair. Remove this device, add the new __replacement__ device, and update any affected Flows.",
+      "btn_close": "Close"
     },
     "error": {
       "legacy_solar_conflict": "An Envoy Gateway (Legacy) or Enphase Solar (Legacy) device already exists for this gateway. Remove the old device first, pair again, and then rebuild your Flows with the new Enphase Solar device."

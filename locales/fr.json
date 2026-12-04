@@ -193,7 +193,11 @@
       "btn_save_changes": "Enregistrer les modifications",
       "warning_no_gridpower_but_homepower": "La surveillance de la puissance réseau (net-consumption) n'est pas active, mais la surveillance de la consommation domestique (total-consumption) l'est. Homey peut tout de même suivre la puissance consommée par la maison.",
       "warning_no_gridpower": "La surveillance de la puissance réseau (net-consumption) n'est pas active, ou les pinces ne sont pas installées sur cette passerelle. Homey ne pourra pas suivre l'import et l'export principal du réseau.",
-      "notice_production_meter_ignored": "Aucune pince CT de production n'a été détectée : le compteur de production ne mesure que du bruit alors que les onduleurs produisent. « Ignorer le compteur de production » a été activé, la puissance solaire provient donc des micro-onduleurs. Vous pouvez modifier ceci dans les paramètres de l'appareil."
+      "notice_production_meter_ignored": "Aucune pince CT de production n'a été détectée : le compteur de production ne mesure que du bruit alors que les onduleurs produisent. « Ignorer le compteur de production » a été activé, la puissance solaire provient donc des micro-onduleurs. Vous pouvez modifier ceci dans les paramètres de l'appareil.",
+      "repair_ip_updated": "Nouvelle adresse IP détectée automatiquement sur votre réseau (était __oldIp__)",
+      "repair_deprecated_title": "Ancien pilote d'appareil",
+      "repair_deprecated_body": "Cet ancien pilote est obsolète et ne prend plus en charge la réparation. Supprimez cet appareil, ajoutez le nouvel appareil __replacement__ et mettez à jour les Flows concernés.",
+      "btn_close": "Fermer"
     },
     "error": {
       "legacy_solar_conflict": "Un appareil Envoy Gateway (Legacy) ou Enphase Solar (Legacy) existe déjà pour cette passerelle. Supprimez d'abord l'ancien appareil, associez à nouveau, puis recréez vos Flows avec le nouvel appareil Enphase Solar."

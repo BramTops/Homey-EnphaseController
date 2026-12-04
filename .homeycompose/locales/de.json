@@ -190,6 +190,10 @@
       "serial_not_found": "Die Seriennummer des Gateways wurde in Ihrem Netzwerk nicht gefunden. Bitte geben Sie sie manuell ein.",
       "repair_title": "Gateway-Verbindung reparieren",
       "repair_subtitle": "Aktualisieren Sie Ihre Enphase-Zugangsdaten oder die lokale IP-Adresse des Gateways, falls sie sich geändert haben.",
+      "repair_ip_updated": "Neue IP-Adresse in Ihrem Netzwerk automatisch erkannt (vorher __oldIp__)",
+      "repair_deprecated_title": "Veralteter Gerätetreiber",
+      "repair_deprecated_body": "Dieser alte Gerätetreiber ist veraltet und unterstützt die Reparatur nicht mehr. Entfernen Sie dieses Gerät, fügen Sie das neue Gerät __replacement__ hinzu und aktualisieren Sie betroffene Flows.",
+      "btn_close": "Schließen",
       "btn_save_changes": "Änderungen speichern",
       "warning_no_gridpower_but_homepower": "Die Netzleistungsüberwachung (net-consumption) ist nicht aktiv, die Überwachung des Hausverbrauchs (total-consumption) dagegen schon. Homey kann die Leistung des Hausverbrauchs trotzdem erfassen.",
       "warning_no_gridpower": "Die Netzleistungsüberwachung (net-consumption) ist nicht aktiv, oder an diesem Gateway sind keine Stromwandler installiert. Homey kann Netzbezug und Netzeinspeisung nicht erfassen."

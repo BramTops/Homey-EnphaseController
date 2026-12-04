@@ -1,9 +1,9 @@
 {
   "2.2.0": {
-    "en": "Detects power outages (off-grid). \nAdds Flows for off-grid status. \nReconnects after Envoy address changes.",
-    "nl": "Detecteert stroomstoringen (off-grid). \nNieuwe Flows voor off-grid-status. \nHerverbindt na adreswijziging Envoy.",
-    "fr": "Détecte les coupures de courant (hors réseau). \nAjoute des Flows pour l'état hors réseau. \nReconnexion après changement d'adresse de l'Envoy.",
-    "de": "Erkennt Stromausfälle (netzunabhängig). \nNeue Flows für den Netzstatus. \nVerbindet nach Envoy-Adressänderung neu."
+    "en": "Detects power outages (off-grid). \nAdds Flows for off-grid status. \nReconnects after Envoy address changes. \nFixes and improves device repair.",
+    "nl": "Detecteert stroomstoringen (off-grid). \nNieuwe Flows voor off-grid-status. \nHerverbindt na adreswijziging Envoy. \nHerstelt en verbetert apparaat repareren.",
+    "fr": "Détecte les coupures de courant (hors réseau). \nAjoute des Flows pour l'état hors réseau. \nReconnexion après changement d'adresse de l'Envoy. \nCorrige et améliore la réparation d'appareils.",
+    "de": "Erkennt Stromausfälle (netzunabhängig). \nNeue Flows für den Netzstatus. \nVerbindet nach Envoy-Adressänderung neu. \nBehebt und verbessert die Gerätereparatur."
   },
   "2.1.0": {
     "en": "Adds energy distribution widget. \nShows Envoy Wi-Fi signal strength.",

@@ -850,7 +850,24 @@ class SolarDevice extends Homey.Device {
     await this.applySettingsChange(newSettings, changedKeys, oldSettings);
   }
 
-  // Shared by onSettings and the repair flow because device.setSettings() does not trigger onSettings.
+  // Called by RepairHelper after login_repair already validated the gateway connection (avoids a second login).
+  async applyRepairedConnection(newSettings, { token, isMaintainer }) {
+    this.isMaintainer = !!isMaintainer;
+    await this.setStoreValue('is_maintainer', this.isMaintainer);
+    await this.setStoreValue('enphase_token', token);
+    this.initApi(newSettings, token);
+    await this.syncRegistration(newSettings.envoy_serial);
+    await this.testProductionLimitingSupport();
+    await this.ensurePelCapabilities();
+    if (this.hasCapability('control_state')) {
+      await this.setCapabilityValue('control_state', this.isMaintainer).catch(this.error);
+    }
+    if (!this.conflicted && !this.unverified) {
+      this.homey.app.triggerImmediatePoll(newSettings.envoy_serial);
+    }
+  }
+
+  // Shared by onSettings (device.setSettings() does not trigger onSettings).
   async applySettingsChange(newSettings, changedKeys, oldSettings = this.getSettings()) {
     this.log('Device settings were modified:', JSON.stringify(changedKeys));
 

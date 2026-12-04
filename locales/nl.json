@@ -186,7 +186,11 @@
       "btn_add_battery": "Batterij toevoegen aan Homey",
       "warning_no_battery": "Er is geen batterij gedetecteerd op deze gateway. Je kunt het apparaat toch toevoegen, maar het toont geen gegevens totdat er een batterij beschikbaar is.",
       "warning_battery_unknown": "Batterijdetectie is mislukt, dus het is onbekend of er een batterij is geïnstalleerd. Je kunt het apparaat toch toevoegen.",
-      "notice_production_meter_ignored": "Er zijn geen productie-CT-klemmen gedetecteerd: de productiemeter meet alleen ruis terwijl de omvormers produceren. \"Productiemeter negeren\" is ingeschakeld, dus het zonnevermogen komt van de microomvormers. U kunt dit wijzigen in de apparaatinstellingen."
+      "notice_production_meter_ignored": "Er zijn geen productie-CT-klemmen gedetecteerd: de productiemeter meet alleen ruis terwijl de omvormers produceren. \"Productiemeter negeren\" is ingeschakeld, dus het zonnevermogen komt van de microomvormers. U kunt dit wijzigen in de apparaatinstellingen.",
+      "repair_ip_updated": "Nieuw IP automatisch gedetecteerd op uw netwerk (was __oldIp__)",
+      "repair_deprecated_title": "Verouderd stuurprogramma",
+      "repair_deprecated_body": "Dit oude stuurprogramma is verouderd en ondersteunt Repareren niet meer. Verwijder dit apparaat, voeg het nieuwe apparaat __replacement__ toe en werk de betrokken Flows bij.",
+      "btn_close": "Sluiten"
     },
     "error": {
       "legacy_solar_conflict": "Er bestaat al een apparaat van het type Envoy-gateway (Legacy) of Enphase Solar (Legacy) voor deze gateway. Verwijder eerst het oude apparaat, koppel daarna opnieuw en bouw dan je Flows opnieuw op met het nieuwe Enphase Solar-apparaat."

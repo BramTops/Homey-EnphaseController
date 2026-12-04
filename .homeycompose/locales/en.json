@@ -190,6 +190,10 @@
       "serial_not_found": "Serial number of gateway can not be found on your network, please fill in manually.",
       "repair_title": "Repair Gateway Connection",
       "repair_subtitle": "Update your Enphase credentials or local Gateway IP address if they have changed.",
+      "repair_ip_updated": "New IP auto-detected on your network (was __oldIp__)",
+      "repair_deprecated_title": "Legacy device driver",
+      "repair_deprecated_body": "This legacy driver is deprecated and no longer supports Repair. Remove this device, add the new __replacement__ device, and update any affected Flows.",
+      "btn_close": "Close",
       "btn_save_changes": "Save Changes",
       "warning_no_gridpower_but_homepower": "Grid power monitoring (net-consumption) is not active, but home power consumption (total-consumption) is active. Homey can still track home load power.",
       "warning_no_gridpower": "Grid power monitoring (net-consumption) is not active or clamps are not installed on this gateway. Homey will not be able to track main grid import/export."

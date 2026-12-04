@@ -190,6 +190,10 @@
       "serial_not_found": "Serienummer van de gateway kan niet worden gevonden op uw netwerk, vul dit handmatig in.",
       "repair_title": "Gateway verbinding herstellen",
       "repair_subtitle": "Werk uw Enphase inloggegevens of lokale IP-adres bij als deze zijn gewijzigd.",
+      "repair_ip_updated": "Nieuw IP automatisch gedetecteerd op uw netwerk (was __oldIp__)",
+      "repair_deprecated_title": "Verouderd stuurprogramma",
+      "repair_deprecated_body": "Dit oude stuurprogramma is verouderd en ondersteunt Repareren niet meer. Verwijder dit apparaat, voeg het nieuwe apparaat __replacement__ toe en werk de betrokken Flows bij.",
+      "btn_close": "Sluiten",
       "btn_save_changes": "Wijzigingen opslaan",
       "warning_no_gridpower_but_homepower": "Netstroommonitoring (net-consumption) is niet actief, maar huisverbruiksmonitoring (total-consumption) is wel actief. Homey kan nog steeds het huisverbruik registreren.",
       "warning_no_gridpower": "Netstroommonitoring (net-consumption) is niet actief of er zijn geen klemmen geïnstalleerd op deze gateway. Homey kan het elektriciteitsnet import/export niet registreren."

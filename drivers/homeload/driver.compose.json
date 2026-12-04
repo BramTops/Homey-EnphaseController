@@ -92,6 +92,11 @@
     "cumulativeImportedCapability": "meter_power",
     "cumulativeExportedCapability": "meter_power.produced"
   },
+  "repair": [
+    {
+      "id": "repair"
+    }
+  ],
   "pair": [
     {
       "id": "start"

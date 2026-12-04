@@ -58,6 +58,11 @@
     "meterPowerImportedCapability": "meter_power.charged",
     "meterPowerExportedCapability": "meter_power.discharged"
   },
+  "repair": [
+    {
+      "id": "repair"
+    }
+  ],
   "pair": [
     {
       "id": "start"
