@@ -17,15 +17,15 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 ## 2.2.0 (In development)
 
-- Detects power outages (off-grid).
-- Adds Flows for off-grid status.
-- Reconnects after Envoy address changes.
+- Detects [power outages (off-grid)](guides/off-grid.md).
+- Adds [Flows for off-grid status](guides/off-grid.md#flow-cards).
+- [Reconnects after Envoy address changes](guides/data-freshness.md#when-the-gateway-doesnt-answer).
 - Fixes and improves device repair.
 
 ## 2.1.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
-- Adds energy distribution widget.
-- Shows Envoy Wi-Fi signal strength.
+- Adds [energy distribution widget](widgets.md#energy-distribution).
+- Shows [Envoy Wi-Fi signal strength](devices/solar.md#measurements).
 
 ## 2.0.8 (2026-11-05)
 
@@ -40,7 +40,7 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 ## 2.0.6 (2026-11-03)
 
-- Remembers validated Enphase credentials.
+- [Remembers validated Enphase credentials](getting-started.md#adding-more-devices).
 - Clarifies rejected login details.
 - Improves handling of outdated power readings.
 
@@ -59,105 +59,115 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 ## 2.0.2 (2026-10-22)
 
 - Widget visual update.
-- Widget now supports external sources.
-- Adds widget settings for min/max power.
+- Widget now supports [external sources](widgets.md#using-other-brands).
+- Adds [widget settings](widgets.md#settings) for min/max power.
 
 ## 2.0.1 (2026-10-19)
 
-- Shows solar power per phase (optional).
-- Shows grid power and voltage per phase (optional).
-- Shows home power per phase (optional).
+- Shows [solar power per phase](devices/solar.md#per-phase-values) (optional).
+- Shows [grid power and voltage per phase](devices/grid.md#per-phase-values) (optional).
+- Shows [home power per phase](devices/grid.md#per-phase-values) (optional).
 - Fixes daily energy resetting at wrong time.
 
 ## 2.0.0 (2026-10-12)
 
 - This release reworks several internal systems for more reliability and future updates. Unfortunately some devices will have to be re-added.
-- Adds Enphase battery monitoring.
-- Adds animated energy flow widget (only for metered systems).
-- Homey alarm support for inverter problems.
-- Adds deprecation notices to timeline for older drivers.
+- Adds [Enphase battery monitoring](devices/battery.md).
+- Adds animated [energy flow widget](widgets.md#energy-flow) (only for metered systems).
+- Homey alarm support for [inverter problems](devices/inverters.md#panel-health-alerts).
+- Adds deprecation notices to timeline for [older drivers](devices/legacy.md).
 - Adds French and German language support.
-- Support for unwired production meters.
+- Support for [unwired production meters](devices/solar.md#ignore-production-meter).
 
-## 2026-10-06
+## 1.5.4 (2026-10-06)
 
 - Restores legacy Envoy device driver.
 
-## 2026-08-15
+## 1.5.3 (2026-08-15)
 
-- Adds an "Always on" setting.
+- Adds an ["Always on" setting](devices/solar.md#always-on).
 - Removes unused legacy Envoy device driver.
 
-## 2026-06-27
+## 1.5.2 (2026-06-27)
 
 - Fixes production limit errors.
 - Improves meter detection.
 
-## 2026-06-25
+## 1.5.1 (2026-06-25)
 
 - Tests production limiting support.
 - Falls back to standard control.
 - Fixes rapid control changes.
 
-## 2026-06-23
+## 1.5.0 (2026-06-23)
 
-- Adds solar production limiting.
-- Enables net export limits.
+- Adds [solar production limiting](guides/production-control.md).
+- Enables [net export limits](guides/production-control.md#production-limit-modes).
 
-## 2026-06-18
+## 1.4.0 (2026-06-18)
 
 - More consistent device naming and setting grouping.
 
-## 2026-06-17
+## 1.3.6 (2026-06-17)
 
-- Adds home electricity usage monitoring.
-- Tracks grid imports and exports.
+- Adds [home electricity usage monitoring](devices/grid.md#home-consumption).
+- Tracks [grid imports and exports](devices/grid.md).
 - Improves pairing wizard dark mode.
 
-## 2026-06-12
+## 1.3.5 (2026-06-15)
+
+- Added support for [metered gateway readings](devices/solar.md#where-does-solar-power-come-from).
+
+## 1.3.4 (2026-06-12)
 
 - Improved authentication stability.
 
-## 2026-06-09
+## 1.3.3 (2026-06-09)
 
 - Improved login troubleshooting.
 
-## 2026-06-07
+## 1.3.2 (2026-06-09)
 
-- Monitors individual solar microinverters.
-- Detects underperforming solar panels.
-- Alerts when panels offline.
-- Finds gateway IP automatically.
+- Configure [underperforming inverter threshold](devices/inverters.md#inverter-underperformance).
+- Instant feedback clearing alerts.
+
+## 1.3.1 (2026-06-07)
+
+- Fix bug in authentication flow.
+
+## 1.3.0 (2026-06-07)
+
+- Monitors [individual solar microinverters](devices/inverters.md).
+- Detects [underperforming solar panels](devices/inverters.md#panel-health-alerts).
+- Alerts when [panels offline](devices/inverters.md#panel-health-alerts).
+- Finds [gateway IP automatically](getting-started.md#adding-your-first-device).
 - Simpler and faster pairing.
 
-## 2026-06-03
-
-- Replaces default icons.
-
-## 2026-06-01
+## 1.2.1 (2026-06-03)
 
 - Prevents negative night-time solar readings.
+- Replaces default icons.
 
-## 2026-05-29
+## 1.2.0 (2026-05-30)
 
-- Adds "Energy today" (kWh) status metric.
+- Adds ["Energy today" (kWh)](devices/solar.md#measurements) status metric.
 - More reliable pairing process.
 - Improved compatibility with other Enphase apps.
 - Improved gateway connection stability.
 - Reduced memory and cpu usage.
 
-## 2026-05-28
+## 1.1.0 (2026-05-28)
 
 - Updates app store listing.
 - Improved compatibility with other Enphase apps.
 - Clearer pairing instructions.
 - More readable status metrics.
-- Adds metered gateway status.
+- Adds [metered gateway status](devices/solar.md#status-values).
 - More reliable connection checks.
 - Easier connection via manual IP.
 - Supports IPv6 networks.
-- Support for all account types.
+- Support for [all account types](getting-started.md#which-enphase-account).
 
-## 2026-05-27
+## 1.0.0 (2026-05-26)
 
 - Initial app release.
