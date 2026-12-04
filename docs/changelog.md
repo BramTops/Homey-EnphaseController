@@ -10,19 +10,19 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 - Non-technical and outcome-focused: no jargon, variables or config details.
 - 3-7 words per line.
 - .homeychangelog.json: no "- " prefixes, items separated by " \n", both `en` and `nl`.
-- Adding an entry to an existing version means it has not been released yet: update that version's date to today.
+- Release status in headings: use "(In development)" for unreleased work, "([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))" for test builds, and "(YYYY-MM-DD)" once released.
 -->
 
 All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
-## 2.2.0 (2026-12-04)
+## 2.2.0 (In development)
 
 - Detects power outages (off-grid).
 - Adds Flows for off-grid status.
 - Reconnects after Envoy address changes.
 - Fixes and improves device repair.
 
-## 2.1.0 (2026-11-18)
+## 2.1.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Adds energy distribution widget.
 - Shows Envoy Wi-Fi signal strength.
