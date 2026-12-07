@@ -45,7 +45,7 @@ When no fresh status arrives for about **90 seconds** (3 missed checks at the de
 | 🟢 **On-grid** | Normal operation. |
 | 🔴 **Off-grid** | The house runs on backup power. |
 | 🟠 **Synchronizing with grid** | Grid power is back. The system is matching it before reconnecting; the house is still on backup power. |
-| ⚪ **Unknown** | No reliable information: the gateway can't be reached, the readings are too old, or the controller sends values the app doesn't recognise. |
+| ⚪ **Unknown** | No reliable information: the IQ Gateway (Envoy) can't be reached, the readings are too old, or the controller sends values the app doesn't recognise. |
 
 {: .note }
 After an app restart, the last known status stays until a fresh reading arrives. It doesn't switch to Unknown.

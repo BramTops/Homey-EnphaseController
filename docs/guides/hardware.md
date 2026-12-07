@@ -18,7 +18,7 @@ The app detects your hardware by itself and only shows what your system supports
 
 | Feature | Needs | Device |
 |:--|:--|:--|
-| Solar power, energy, energy today | Any Envoy / IQ Gateway | [Solar](../devices/solar.md) |
+| Solar power, energy, energy today | Any IQ Gateway (Envoy) | [Solar](../devices/solar.md) |
 | **Live** solar power | Production CT clamps (metered gateway) | [Solar](../devices/solar.md#where-does-solar-power-come-from) |
 | Production on/off | Installer/DIY account | [Solar](../devices/solar.md#controls) |
 | Production limiting and zero export | Installer/DIY account, metered gateway, gateway that supports limits | [Production control](production-control.md) |
@@ -29,12 +29,12 @@ The app detects your hardware by itself and only shows what your system supports
 | Grid power and voltage per phase | 3-phase, *Per-phase values* setting | [Grid](../devices/grid.md#per-phase-values) |
 | Off-grid detection | IQ System Controller or IQ Meter Collar | [Off-grid detection](off-grid.md) |
 | Battery power, level and energy | IQ Battery | [Battery](../devices/battery.md) |
-| Per-panel power and health alerts | Any Envoy / IQ Gateway | [Solar inverters](../devices/inverters.md) |
+| Per-panel power and health alerts | Any IQ Gateway (Envoy) | [Solar inverters](../devices/inverters.md) |
 | Energy flow and distribution widgets | Solar, Grid or Battery device (or other brands via Flows) | [Widgets](../widgets.md) |
 
 ## Terms
 
-**Envoy / IQ Gateway**
+**IQ Gateway (Envoy)**
 : The Enphase box that collects data from the microinverters, meters and batteries. The app talks to it over your local network.
 
 **CT clamps**

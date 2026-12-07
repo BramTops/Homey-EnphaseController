@@ -21,7 +21,7 @@ Controls need an **installer/DIY account**; with an owner account the device is 
 
 ## Solar power stays near 0 W while the sun is shining
 
-Your gateway probably reports a production meter that has no CT clamps. Turn on [Ignore production meter](devices/solar.md#settings) in the Solar device settings. Solar power then comes from the microinverters (about every 5 minutes).
+Your IQ Gateway (Envoy) probably reports a production meter that has no CT clamps. Turn on [Ignore production meter](devices/solar.md#settings) in the Solar device settings. Solar power then comes from the microinverters (about every 5 minutes).
 
 ## My new Solar device says "Not active: an Envoy Gateway (Legacy) … device exists"
 
@@ -55,7 +55,7 @@ Check **Last Envoy update** on the device. If the gateway is unreachable, device
 
 ## Why isn't the default update interval shorter?
 
-The Envoy gateway has limited hardware. Asking it for data too often can slow it down or make it stop answering for a while. That's why the default [update interval](getting-started.md#settings-shared-by-all-devices) is 15 seconds and not as short as possible.
+The IQ Gateway (Envoy) has limited hardware. Asking it for data too often can slow it down or make it stop answering for a while. That's why the default [update interval](getting-started.md#settings-shared-by-all-devices) is 15 seconds and not as short as possible.
 
 The app is careful with the gateway: all devices of one gateway share a single connection, their requests are combined, and the app keeps an eye on the total number of requests.
 

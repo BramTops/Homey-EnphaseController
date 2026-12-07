@@ -19,13 +19,13 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 - Detects [power outages (off-grid)](guides/off-grid.md).
 - Adds [Flows for off-grid status](guides/off-grid.md#flow-cards).
-- [Reconnects after Envoy address changes](guides/data-freshness.md#when-the-gateway-doesnt-answer).
+- [Reconnects after IQ Gateway (Envoy) IP changes](guides/data-freshness.md#when-the-gateway-doesnt-answer).
 - Fixes and improves device repair.
 
 ## 2.1.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Adds [energy distribution widget](widgets.md#energy-distribution).
-- Shows [Envoy Wi-Fi signal strength](devices/solar.md#measurements).
+- Shows [IQ Gateway (Envoy) Wi-Fi signal](devices/solar.md#measurements).
 
 ## 2.0.8 (2026-11-05)
 
@@ -81,12 +81,12 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 ## 1.5.4 (2026-10-06)
 
-- Restores legacy Envoy device driver.
+- Restores the Envoy Gateway (Legacy) device.
 
 ## 1.5.3 (2026-08-15)
 
 - Adds an ["Always on" setting](devices/solar.md#always-on).
-- Removes unused legacy Envoy device driver.
+- Removes the unused Envoy Gateway (Legacy).
 
 ## 1.5.2 (2026-06-27)
 

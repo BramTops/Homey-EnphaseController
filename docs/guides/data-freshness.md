@@ -7,7 +7,7 @@ nav_order: 5
 # Updates and data freshness
 {: .no_toc }
 
-How often values update, and what happens when the gateway doesn't answer.
+How often values update, and what happens when the IQ Gateway (Envoy) doesn't answer.
 {: .fs-6 .fw-300 }
 
 ---

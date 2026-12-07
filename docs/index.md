@@ -2,7 +2,7 @@
 title: Home
 layout: home
 nav_order: 1
-description: "Enphase Controller for Homey Pro: solar, battery and grid from your Enphase Envoy, live in Homey."
+description: "Enphase Controller for Homey Pro: solar, battery and grid from your Enphase IQ Gateway (Envoy), live in Homey."
 permalink: /
 ---
 
@@ -45,7 +45,7 @@ The app has four current device types. Each one is added separately, so you only
 
 | Device | What it does | Needs |
 |:--|:--|:--|
-| [**Enphase Solar**](devices/solar.md) | Solar power and energy, production on/off, production limiting, gateway status. | Any Envoy / IQ Gateway |
+| [**Enphase Solar**](devices/solar.md) | Solar power and energy, production on/off, production limiting, gateway status. | Any IQ Gateway (Envoy) |
 | [**Enphase Grid**](devices/grid.md) | Grid import/export, home consumption, voltage per phase, off-grid status. | Consumption CT clamps |
 | [**Enphase Battery**](devices/battery.md) | Battery power, charge level, charged/discharged energy. | IQ Battery |
 | [**Enphase Solar inverters**](devices/inverters.md) | Power and status per microinverter, panel health alerts. | An Enphase Solar device on the same gateway |

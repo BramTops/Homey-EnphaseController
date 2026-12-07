@@ -54,7 +54,7 @@ Each node shows its power and state:
 ## Adding a widget
 
 1. Edit your Homey dashboard and add a widget from **Enphase Controller**.
-2. Choose the **gateway** the widget should show. With one gateway, it is picked automatically.
+2. Choose the **IQ Gateway (Envoy)** the widget should show. With one gateway, it is picked automatically.
 
 The widget needs at least one current device on that gateway: [Solar](devices/solar.md), [Grid](devices/grid.md) or [Battery](devices/battery.md). Gateways with only [legacy devices](devices/legacy.md) are not supported.
 

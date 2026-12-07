@@ -30,7 +30,7 @@ Add this device first: the [Solar inverters](inverters.md) device needs it.
 | Capability | Unit | Description |
 |:--|:--|:--|
 | **Solar power** | W | What your panels produce right now. |
-| **Solar energy** | kWh | Total energy produced over the lifetime of the system, as counted by the gateway. Used by Homey Energy. |
+| **Solar energy** | kWh | Total energy produced over the lifetime of the system, as counted by the IQ Gateway (Envoy). Used by Homey Energy. |
 | **Solar energy today** | kWh | Energy produced since midnight. |
 | **Micro-inverters** | – | How many microinverters are currently reporting to the gateway. |
 | **Last Envoy update** | time | When the newest solar reading was taken. If this stops moving, the readings are getting old. See [Data freshness](../guides/data-freshness.md). |
@@ -80,7 +80,7 @@ How these work together, what each mode does and what to expect from the gateway
 | Setting | Default | Group |
 |:--|:--|:--|
 | [Email address / Password](#email-address-and-password) | from pairing | Enphase account |
-| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | Envoy gateway |
+| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | IQ Gateway (Envoy) |
 | [Always on](#always-on) | Off | Advanced |
 | [Ignore production meter](#ignore-production-meter) | Off (pairing may turn it on) | Advanced |
 | [Self-use offset](#self-use-offset) | 0 W | Advanced |

@@ -1,5 +1,5 @@
 title: Enphase Controller
-description: Documentation for the Enphase Controller app for Homey Pro. Solar, battery and grid from your Enphase Envoy, live in Homey.
+description: Documentation for the Enphase Controller app for Homey Pro. Solar, battery and grid from your Enphase IQ Gateway (Envoy), live in Homey.
 remote_theme: just-the-docs/just-the-docs@v0.10.1
 plugins:
   - jekyll-remote-theme

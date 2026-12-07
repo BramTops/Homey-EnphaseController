@@ -21,7 +21,7 @@ What you take from and give back to the grid, what your house uses, and whether 
 
 ## Overview
 
-**Enphase Grid** reads the **consumption CT clamps** connected to your gateway. It shows grid import and export, home consumption and, on 3-phase systems, values per phase. With an IQ System Controller or IQ Meter Collar it also tells you when the house is [off-grid](../guides/off-grid.md).
+**Enphase Grid** reads the **consumption CT clamps** connected to your IQ Gateway (Envoy). It shows grid import and export, home consumption and, on 3-phase systems, values per phase. With an IQ System Controller or IQ Meter Collar it also tells you when the house is [off-grid](../guides/off-grid.md).
 
 In Homey Energy, this device is a **main meter**: it reports imported and exported energy.
 
@@ -81,7 +81,7 @@ What each status means, how fast an outage is detected and which Flow card fires
 | Setting | Default | Group |
 |:--|:--|:--|
 | [Email address / Password](#email-address-and-password) | from pairing | Enphase account |
-| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | Envoy gateway |
+| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | IQ Gateway (Envoy) |
 | [Update interval](#update-interval) | 15 s | Advanced |
 | [Per-phase values](#per-phase-values-setting) | Off | Advanced |
 

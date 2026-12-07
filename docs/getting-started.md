@@ -21,7 +21,7 @@ Add your Enphase system to Homey in a few minutes.
 ## What you need
 
 - A **Homey Pro** (the app runs locally and is not available for Homey Cloud).
-- An **Enphase IQ Gateway / Envoy** on the same network as Homey.
+- An **Enphase IQ Gateway (Envoy)** on the same network as Homey.
 - The **email address and password of your Enphase account**. The gateway only accepts local connections with a token from Enphase, so the app logs in once with your account to get one. After that, all data comes from the gateway on your network.
 
 ## Which Enphase account?

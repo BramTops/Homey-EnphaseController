@@ -25,7 +25,7 @@ Turn solar production off, cap it, or stop exporting, from Homey.
 > | To… | You need |
 > |:--|:--|
 > | Turn production **on/off** | An **installer/DIY** account |
-> | **Limit** production or export | An installer/DIY account, a **metered gateway** (production CT clamps) and a gateway that **supports production limits** |
+> | **Limit** production or export | An installer/DIY account, a **metered** IQ Gateway (Envoy) with production CT clamps that **supports production limits** |
 >
 > The [Enphase Solar](../devices/solar.md#status-values) device shows what you have: **Control access**, **Metered gateway** and **Production limiting**. Controls you can't use are not shown.
 

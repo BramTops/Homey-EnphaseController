@@ -21,7 +21,7 @@ Your IQ Batteries, live in Homey and Homey Energy.
 
 ## Overview
 
-**Enphase Battery** shows the power, charge level and energy of the **IQ Batteries** connected to your gateway. All batteries on one gateway are combined into **one device**. In Homey Energy it is a **home battery**, so charged and discharged energy are counted correctly.
+**Enphase Battery** shows the power, charge level and energy of the **IQ Batteries** connected to your IQ Gateway (Envoy). All batteries on one gateway are combined into **one device**. In Homey Energy it is a **home battery**, so charged and discharged energy are counted correctly.
 
 {: .important }
 This device **monitors** the battery. It **cannot control** it: no charge or discharge commands and no changes to the battery mode.
@@ -50,7 +50,7 @@ Needs **IQ Batteries** (Enphase Ensemble storage). Without a battery the device 
 | Setting | Default | Group |
 |:--|:--|:--|
 | [Email address / Password](#email-address-and-password) | from pairing | Enphase account |
-| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | Envoy gateway |
+| [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | IQ Gateway (Envoy) |
 | [Update interval](#update-interval) | 15 s | Advanced |
 
 The settings page also shows a note on how [charged and discharged energy](#about-the-charged-and-discharged-totals) are counted.

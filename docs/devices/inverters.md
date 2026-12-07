@@ -39,7 +39,7 @@ The inverters are numbered **Inverter 1, 2, 3, …** in order of serial number. 
 | **Inverter *N* Alarm** | alarm | On when the status is not OK. Hidden on the device, but counted by Homey's *any alarm* cards. |
 
 {: .note }
-Microinverters report to the gateway **about every 5 minutes**, so these values update at that pace. That's how Enphase works, not a limit of the app.
+Microinverters report to the IQ Gateway (Envoy) **about every 5 minutes**, so these values update at that pace. That's how Enphase works, not a limit of the app.
 
 ## Panel health alerts
 

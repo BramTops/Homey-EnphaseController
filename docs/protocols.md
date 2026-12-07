@@ -195,7 +195,7 @@ Array of groups `{ "type": "...", "devices": [...] }`.
 * `GET` / `PUT` / `DELETE /admin/lib/acb_config.json` - legacy AC Battery (ACB) sleep/config.
 
 ### 5.4 Firmware limit on local battery writes
-From IQ Gateway firmware 8.2.4225, local writes for storage mode, reserve SoC and charge-from-grid are rejected or ignored (BACKLOG research, July 2026, citing Home Assistant's `enphase_envoy` documentation). Treat local tariff/battery-setting endpoints as research references only; control goes through the cloud API (section 7).
+From IQ Gateway (Envoy) firmware 8.2.4225, local writes for storage mode, reserve SoC and charge-from-grid are rejected or ignored (BACKLOG research, July 2026, citing Home Assistant's `enphase_envoy` documentation). Treat local tariff/battery-setting endpoints as research references only; control goes through the cloud API (section 7).
 
 ---
 
@@ -214,7 +214,7 @@ The only local EV data path found. It measures the charger circuit, not the char
 * **Configuration:** a `measurementType: "evse"` entry in `/ivp/meters` (section 3.1), eid `704644864` in all pyenphase fixtures. It was `disabled` in every fixture; no sample with an enabled EVSE CT is known.
 * **Readings:** the matching eid in `/ivp/meters/readings` (section 3.2) has the usual CT fields: `activePower`, `actEnergyDlvd` / `actEnergyRcvd` (Wh), `voltage`, `current`, `freq`, `channels[]`. `/production.json` has no EV section; this is the only local source.
 * **Sign (pyenphase CT model, documentation only):** every CT faces the switchboard. `actEnergyDlvd` is energy towards the switchboard and `actEnergyRcvd` energy from the switchboard. Positive `activePower` flows towards the switchboard. For the EV charger, `actEnergyRcvd` is charging energy and `activePower` is negative while charging, so negate it for charger power. pyenphase says some CT positions in its model are still assumptions (unverified).
-* **Hardware (Enphase IQ Combiner 6C datasheet and install guide, US):** the EV charger CT is not built in. The installer buys a CT-200-CLAMP or CT-200-SPLIT, clamps it on the charger's L2 line and wires it to the IQ Gateway. The 6C supports only IQ 40/50/60 EV Chargers. Firmware 8.2.4378 release notes (US, Puerto Rico) add dynamic load balancing for the IQ EV Charger with an IQ Gateway or IQ Combiner.
+* **Hardware (Enphase IQ Combiner 6C datasheet and install guide, US):** the EV charger CT is not built in. The installer buys a CT-200-CLAMP or CT-200-SPLIT, clamps it on the charger's L2 line and wires it to the IQ Gateway (Envoy). The 6C supports only IQ 40/50/60 EV Chargers. Firmware 8.2.4378 release notes (US, Puerto Rico) add dynamic load balancing for the IQ EV Charger with an IQ Gateway (Envoy) or IQ Combiner.
 * **Outside the US:** Enphase's European documentation connects EV chargers through the IQ Energy Router over OCPP, so EU systems are unlikely to have an EVSE CT (unverified). The phase layout of an EVSE CT on a 1- or 3-phase system is unknown; all fixtures are split-phase (`phaseCount: 2`).
 * **Before using it:** get an `/ivp/meters` + `/ivp/meters/readings` dump from a system with the EVSE CT enabled, to confirm the sign and the `channels[]` layout. Read it only when its `/ivp/meters` entry is `enabled` (section 3.2).
 
