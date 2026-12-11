@@ -1,3 +1,5 @@
-Wissen Sie, wohin Ihre Sonne geht, und entscheiden Sie, was als Nächstes passiert. Enphase Controller macht aus Solaranlage, Batterie und Stromnetz ein Live-Bild in Homey und lässt Sie eingreifen, indem Sie Produktion oder Einspeisung begrenzen, wenn es darauf ankommt. Außerdem behält die App Ihre Module im Blick, während Sie Ihren Tag leben: Wenn eines weniger leistet oder verstummt, kann Homey Sie warnen, lange bevor es sich auf Ihrer Rechnung zeigt.
+Ihre Solarmodule, IQ Batteries und Ihr Netzanschluss, vereint in Homey. Enphase Controller liest Ihr Enphase IQ Gateway direkt über Ihr lokales Netzwerk aus und zeigt Solarproduktion, Batterieladung, Netzbezug und Einspeisung sowie den Hausverbrauch live an, bereit für Homey Energy, Insights und Flows.
 
-Das Energy-Flow-Widget funktioniert sogar mit Geräten anderer Marken, sodass Sie ein vollständiges Bild Ihres Zuhauses zusammenstellen können. Welche Funktionen verfügbar sind, hängt von Ihrem Gateway und Ihrer Hardware ab.
+Dann lassen Sie es für sich arbeiten. Begrenzen Sie die Einspeisung oder schalten Sie die Produktion ab, wenn die Strompreise negativ werden, lassen Sie sich warnen, wenn ein Modul schwächelt oder verstummt, und lassen Sie Homey sofort reagieren, wenn das Netz ausfällt. Zwei Dashboard-Widgets zeigen, woher Ihre Energie kommt und wohin sie geht, und sie funktionieren auch mit Geräten anderer Marken.
+
+Welche Funktionen verfügbar sind, hängt von Ihrem Gateway, Ihrem Konto und Ihrer Hardware ab.

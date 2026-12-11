@@ -1,3 +1,5 @@
-Know where your sunshine goes, and decide what happens next. Enphase Controller turns your solar, battery and grid into a live picture in Homey, and lets you act on it by limiting production or exports when it matters. It also keeps an eye on your panels while you get on with your day: if one underperforms or goes quiet, Homey can tell you long before it shows up on your bill.
+Your solar panels, IQ Batteries and grid connection, together in Homey. Enphase Controller reads your Enphase IQ Gateway directly over your local network and shows solar production, battery charge, grid import and export and home consumption live, ready for Homey Energy, Insights and Flows.
 
-The Energy Flow widget even works with devices from other brands, so you can build the full picture of your home. Which features are available depends on your gateway and hardware.
+Then put it to work. Limit exports or switch production off when energy prices turn negative, get an alert when a panel underperforms or goes quiet, and let Homey act the moment the grid goes down. Two dashboard widgets show where your energy comes from and where it goes, and they work with devices from other brands too.
+
+Which features are available depends on your gateway, account and hardware.

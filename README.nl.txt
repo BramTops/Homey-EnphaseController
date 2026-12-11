@@ -1,3 +1,5 @@
-Weet waar je zonnestroom naartoe gaat, en bepaal wat er daarna gebeurt. Enphase Controller maakt van je zonnepanelen, batterij en net een live beeld in Homey, en laat je ingrijpen door de productie of teruglevering te beperken wanneer dat nodig is. Ook houdt de app je panelen in de gaten terwijl jij met je dag bezig bent: als er één minder presteert of niets meer van zich laat horen, kan Homey je waarschuwen lang voordat je het op je energierekening merkt.
+Je zonnepanelen, IQ Batteries en netaansluiting, samen in Homey. Enphase Controller leest je Enphase IQ Gateway rechtstreeks uit via je lokale netwerk en toont zonneproductie, batterijlading, afname en teruglevering en het verbruik van je huis live, klaar voor Homey Energy, Insights en Flows.
 
-De Energy Flow-widget werkt zelfs met apparaten van andere merken, zodat je een compleet beeld van je huis krijgt. Welke functies beschikbaar zijn, hangt af van je gateway en hardware.
+Laat het daarna voor je werken. Beperk de teruglevering of zet de productie uit wanneer de energieprijzen negatief worden, krijg een melding als een paneel minder presteert of stilvalt, en laat Homey direct reageren als het net uitvalt. Twee dashboardwidgets laten zien waar je energie vandaan komt en waar die naartoe gaat, en ze werken ook met apparaten van andere merken.
+
+Welke functies beschikbaar zijn, hangt af van je gateway, account en hardware.
