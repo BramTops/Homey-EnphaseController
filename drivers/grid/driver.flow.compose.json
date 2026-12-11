@@ -175,5 +175,61 @@
         "de": "Die Synchronisierung mit dem Netz gilt noch als netzunabhängig. Ein unbekannter Status nicht."
       }
     }
+  ],
+  "actions": [
+    {
+      "id": "grid_set_relay",
+      "$filter": "capabilities=grid_relay_control",
+      "title": {
+        "en": "Go off-grid or back on the grid",
+        "nl": "Ga off-grid of terug op het net",
+        "fr": "Passer hors réseau ou revenir sur le réseau",
+        "de": "Netzunabhängig werden oder wieder ans Netz"
+      },
+      "titleFormatted": {
+        "en": "Switch the house [[mode]]",
+        "nl": "Schakel het huis [[mode]]",
+        "fr": "Basculer la maison [[mode]]",
+        "de": "Das Haus [[mode]] schalten"
+      },
+      "hint": {
+        "en": "Asks the IQ System Controller to disconnect the house from the grid (it then runs on battery) or to reconnect it. The grid status only changes once the gateway reports it. Reconnecting first synchronizes with the grid.",
+        "nl": "Vraagt de IQ System Controller om het huis van het net los te koppelen (het draait dan op de batterij) of weer aan te sluiten. De netstatus verandert pas als de gateway dat meldt. Bij het terugschakelen synchroniseert het systeem eerst met het net.",
+        "fr": "Demande à l'IQ System Controller de déconnecter la maison du réseau (elle fonctionne alors sur batterie) ou de la reconnecter. L'état du réseau ne change que lorsque la passerelle le signale. La reconnexion passe d'abord par une synchronisation avec le réseau.",
+        "de": "Fordert den IQ System Controller auf, das Haus vom Netz zu trennen (es läuft dann über die Batterie) oder wieder anzuschließen. Der Netzstatus ändert sich erst, wenn das Gateway ihn meldet. Beim Wiederverbinden wird zuerst mit dem Netz synchronisiert."
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "mode",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus",
+            "fr": "Mode",
+            "de": "Modus"
+          },
+          "values": [
+            {
+              "id": "off_grid",
+              "title": {
+                "en": "off-grid",
+                "nl": "off-grid",
+                "fr": "hors réseau",
+                "de": "netzunabhängig"
+              }
+            },
+            {
+              "id": "on_grid",
+              "title": {
+                "en": "back on the grid",
+                "nl": "terug op het net",
+                "fr": "sur le réseau",
+                "de": "wieder ans Netz"
+              }
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

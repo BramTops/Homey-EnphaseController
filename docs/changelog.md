@@ -15,6 +15,10 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 
 All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
+## 2.2.1 (In development)
+
+- Adds [Flow to go off-grid](guides/off-grid.md#going-off-grid-on-purpose).
+
 ## 2.2.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Detects [power outages (off-grid)](guides/off-grid.md).

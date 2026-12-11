@@ -87,7 +87,7 @@ class EnphaseController extends Homey.App {
     this._registerWidgetFlowCards();
     this.log('Enphase Controller has been initialized');
 
-    // Before 2.3.0 the legacy-driver notice was posted only once ever, tracked in these keys.
+    // Before 2.2.0 the legacy-driver notice was posted only once ever, tracked in these keys.
     try {
       for (const key of this.homey.settings.getKeys()) {
         if (/^migration_2_0_.+_notice_sent$/.test(key)) this.homey.settings.unset(key);
@@ -533,6 +533,14 @@ class EnphaseController extends Homey.App {
     this.pollGateway(serial).catch((err) => {
       this.error(`[Manager] Immediate poll failed for serial: ${serial}:`, err.message);
     });
+  }
+
+  // Re-read the inventory now (or on the next tick if a background refresh is running), e.g. after a grid relay write.
+  refreshInventory(serial) {
+    const rt = this.gateways.get(serial);
+    if (!rt) return;
+    rt.invDueAt = 0;
+    this._runBackground(rt);
   }
 
   _createRuntime(serial) {

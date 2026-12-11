@@ -76,6 +76,8 @@ Only with an **IQ System Controller** or **IQ Meter Collar**. These capabilities
 
 What each status means, how fast an outage is detected and which Flow card fires when is explained in [Off-grid detection](../guides/off-grid.md).
 
+With an **IQ System Controller** you can also switch the house off-grid yourself with a Flow. See [Going off-grid on purpose](../guides/off-grid.md#going-off-grid-on-purpose).
+
 ## Settings
 
 | Setting | Default | Group |
@@ -89,7 +91,7 @@ What each status means, how fast an outage is detected and which Flow card fires
 
 The Enphase account the app uses to log in to the gateway. **Leave the password empty** to keep the saved one. Only enter it after you changed your password at Enphase, or to switch to another account. The new login is tested first; if it fails, the old one keeps working.
 
-The Grid device is read-only, so an owner account is enough.
+The Grid device mostly only reads, so an owner account is enough. An owner account is also expected to work for the *Go off-grid* card, but that hasn't been confirmed yet.
 
 ### Serial number and local IP address
 
@@ -134,6 +136,12 @@ Plus Homey's standard cards, such as *Grid power changed*.
 | Card | Notes |
 |:--|:--|
 | *The house is / is not off-grid* | *Synchronizing* counts as off-grid; *Unknown* does not. |
+
+### Then…
+
+| Card | Notes |
+|:--|:--|
+| *Go off-grid or back on the grid* | Only with an IQ System Controller. The grid status follows what the gateway reports, not the card. [More](../guides/off-grid.md#going-off-grid-on-purpose) |
 
 ## Good to know
 

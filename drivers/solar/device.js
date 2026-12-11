@@ -89,7 +89,7 @@ class SolarDevice extends Homey.Device {
         this.error('Failed to add capability metered_gateway:', err.message);
       });
     }
-    // 2.3.0: custom meter_power_today became a meter_power sub-capability, so Homey styles it like the other energy values.
+    // 2.2.0: custom meter_power_today became a meter_power sub-capability, so Homey styles it like the other energy values.
     await migrateCapability(this, 'meter_power_today', 'meter_power.today');
     if (!this.hasCapability('meter_power.today')) {
       this.log('Adding missing capability: meter_power.today');

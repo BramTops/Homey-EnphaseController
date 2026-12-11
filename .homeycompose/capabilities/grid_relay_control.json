@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Grid relay control",
+    "nl": "Netrelais-bediening",
+    "fr": "Commande du relais réseau",
+    "de": "Netzrelais-Steuerung"
+  },
+  "description": {
+    "en": "Hidden marker: the gateway has an IQ System Controller, so the 'Go off-grid / back on the grid' action is available.",
+    "nl": "Verborgen markering: de gateway heeft een IQ System Controller, dus de actie 'Ga off-grid / terug op het net' is beschikbaar.",
+    "fr": "Marqueur masqué : la passerelle dispose d'un IQ System Controller, l'action « Passer hors réseau / revenir sur le réseau » est donc disponible.",
+    "de": "Versteckte Markierung: Das Gateway hat einen IQ System Controller, daher ist die Aktion „Netzunabhängig werden / wieder ans Netz“ verfügbar."
+  },
+  "getable": false,
+  "setable": false,
+  "uiComponent": null,
+  "insights": false
+}

@@ -134,8 +134,8 @@ test.describe('GridDevice.applyGridStatus', () => {
     };
   }
 
-  const state = (gridStatus, status, gridController = true) => ({
-    has: { gridController },
+  const state = (gridStatus, status, gridController = true, gridRelay = false) => ({
+    has: { gridController, gridRelay },
     gridStatus,
     fields: { gridStatus: { status, source: 'inventory' } },
   });
@@ -184,5 +184,55 @@ test.describe('GridDevice.applyGridStatus', () => {
     assert.deepEqual(dev.triggers, [
       { cardId: 'grid_connection_status_changed', tokens: { status: 'On-grid', off_grid: false } },
     ]);
+  });
+
+  test('adds grid_relay_control only with an IQ System Controller (gridRelay)', async () => {
+    const collarOnly = fakeGridDevice();
+    await GridDevice.prototype.applyGridStatus.call(collarOnly, state('connected', 'fresh', true, false));
+    assert.equal(collarOnly.hasCapability('grid_status'), true);
+    assert.equal(collarOnly.hasCapability('grid_relay_control'), false);
+
+    const enpower = fakeGridDevice();
+    await GridDevice.prototype.applyGridStatus.call(enpower, state('connected', 'fresh', true, true));
+    assert.equal(enpower.hasCapability('grid_relay_control'), true);
+  });
+
+  test('setGridRelay only sends the command and re-reads the inventory; it never writes the grid status', async () => {
+    const dev = fakeGridDevice({ grid_status: 'on_grid', alarm_off_grid: false });
+    const calls = [];
+    dev.registeredSerial = 'SN1';
+    dev.api = {
+      setGridRelay: async (onGrid) => {
+        calls.push(['relay', onGrid]);
+      },
+    };
+    dev.homey.app = {
+      refreshInventory: (serial) => {
+        calls.push(['refresh', serial]);
+      },
+    };
+
+    await GridDevice.prototype.setGridRelay.call(dev, false);
+    await GridDevice.prototype.setGridRelay.call(dev, true);
+    assert.deepEqual(calls, [['relay', false], ['refresh', 'SN1'], ['relay', true], ['refresh', 'SN1']]);
+    assert.deepEqual(dev.writes, []);
+    assert.deepEqual(dev.triggers, []);
+  });
+
+  test('setGridRelay reports a failed command and does not refresh', async () => {
+    const dev = fakeGridDevice();
+    let refreshed = false;
+    dev.api = {
+      setGridRelay: async () => {
+        throw new Error('Status: 401');
+      },
+    };
+    dev.homey.app = {
+      refreshInventory: () => {
+        refreshed = true;
+      },
+    };
+    await assert.rejects(GridDevice.prototype.setGridRelay.call(dev, false), /driver\.grid\.error\.grid_relay_failed/);
+    assert.equal(refreshed, false);
   });
 });

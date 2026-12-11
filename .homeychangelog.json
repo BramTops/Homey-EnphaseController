@@ -1,4 +1,10 @@
 {
+  "2.2.1": {
+    "en": "Adds Flow to go off-grid.",
+    "nl": "Nieuwe Flow om off-grid te gaan.",
+    "fr": "Ajoute un Flow pour passer hors réseau.",
+    "de": "Neuer Flow zum netzunabhängigen Betrieb."
+  },
   "2.2.0": {
     "en": "Detects power outages (off-grid). \nAdds Flows for off-grid status. \nReconnects after Envoy address changes. \nFixes and improves device repair.",
     "nl": "Detecteert stroomstoringen (off-grid). \nNieuwe Flows voor off-grid-status. \nHerverbindt na adreswijziging Envoy. \nHerstelt en verbetert apparaat repareren.",
@@ -42,10 +48,7 @@
     "de": "App-Store-Metadaten aktualisiert."
   },
   "2.0.3": {
-    "en": "Widget improvements.",
-    "nl": "Widgetverbeteringen.",
-    "fr": "Améliorations du widget.",
-    "de": "Widget-Verbesserungen."
+    "en": "Widget tweaks"
   },
   "2.0.0": {
     "en": "This release reworks several internal systems for more reliability and future updates. Unfortunately some devices will have to be re-added. \nAdds Enphase battery monitoring. \nAdds animated energy flow widget (only for metered systems). \nHomey alarm support for inverter problems. \nAdds deprecation notices to timeline for older drivers. \nAdds French and German language support. \nSupport for unwired production meters.",
@@ -166,8 +169,5 @@
     "nl": "Herstelt oude Envoy-apparaatdriver.",
     "fr": "Rétablit l'ancien pilote d'appareil Envoy.",
     "de": "Stellt den alten Envoy-Gerätetreiber wieder her."
-  },
-  "2.0.3": {
-    "en": "Widget tweaks"
   }
 }

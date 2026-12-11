@@ -66,6 +66,21 @@ After an app restart, the last known status stays until a fresh reading arrives.
 
 The first value after the capability is added doesn't fire *The grid status changed*: it's a starting point, not a change.
 
+## Going off-grid on purpose
+
+{: .hardware }
+Requires an **IQ System Controller**. Not available with an IQ Meter Collar.
+
+With a System Controller, the Grid device also gets the *Then* card **Go off-grid or back on the grid**. It asks the System Controller to disconnect the house from the grid, so it runs on the battery, or to connect it again.
+
+- The **Grid status** doesn't change when the card runs. It changes only when the IQ Gateway (Envoy) reports that the house really is off-grid or back on the grid. The app checks right after the card runs, so this usually takes a few seconds.
+- Going back on the grid first passes through **Synchronizing with grid**. That can take a while.
+- The *went off-grid* and *back on the grid* cards also fire when you switch on purpose.
+- If the gateway refuses the command, the Flow shows an error.
+
+{: .warning }
+> While off-grid, the whole house runs on the battery and nothing recharges it from the grid. Keep an eye on the battery level, and check with your installer before using this regularly.
+
 ## Flow ideas
 
 - **Save the battery:** *When* the house went off-grid → *Then* turn off the heat pump, the car charger and the dryer.

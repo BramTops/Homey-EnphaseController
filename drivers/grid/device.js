@@ -23,7 +23,7 @@ class GridDevice extends Homey.Device {
     this.hasGridpower = !!this.getStoreValue('has_gridpower');
     this.hasHomepower = !!this.getStoreValue('has_homepower');
 
-    // 2.3.0: custom meter_power_today(.*) became meter_power sub-capabilities, so Homey styles them like the other energy values.
+    // 2.2.0: custom meter_power_today(.*) became meter_power sub-capabilities, so Homey styles them like the other energy values.
     const renamedCapabilities = {
       meter_power_today: 'meter_power.today',
       'meter_power_today.produced': 'meter_power.today_produced',
@@ -249,6 +249,13 @@ class GridDevice extends Homey.Device {
         }
       }
     }
+    // Marker that shows the grid relay action card ($filter); kept like the capabilities above.
+    if (has.gridRelay === true && !this.hasCapability('grid_relay_control')) {
+      this.log('IQ System Controller detected: adding grid_relay_control (grid relay action).');
+      await this.addCapability('grid_relay_control').catch((err) => {
+        this.error('Failed to add capability grid_relay_control:', err.message);
+      });
+    }
     if (!this.hasCapability('grid_status')) return;
 
     const next = gridStatusFromSnapshot(state);
@@ -271,6 +278,17 @@ class GridDevice extends Homey.Device {
     this.homey.flow.getDeviceTriggerCard('grid_connection_status_changed')
       .trigger(this, { status, off_grid: isOffGrid(next) }, {})
       .catch(this.error);
+  }
+
+  // Only asks the gateway to switch; grid_status and alarm_off_grid keep following the inventory, re-read right away.
+  async setGridRelay(onGrid) {
+    try {
+      await this.api.setGridRelay(onGrid);
+    } catch (err) {
+      this.error('Grid relay command failed:', err.message);
+      throw new Error(this.homey.__('driver.grid.error.grid_relay_failed', { message: err.message }));
+    }
+    this.homey.app.refreshInventory(this.registeredSerial);
   }
 
   initApi(settings, token) {

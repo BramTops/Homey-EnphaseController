@@ -86,7 +86,8 @@
         "save_settings_failed": "Failed to save settings: Connection error: __message__",
         "invalid_ip": "Invalid IP address. Enter the gateway's IP address (for example 10.0.0.123), not a hostname.",
         "credentials_rejected": "Enphase did not accept this email address and password. Check for typos.",
-        "password_required": "Enter the password of this Enphase account."
+        "password_required": "Enter the password of this Enphase account.",
+        "grid_relay_failed": "Could not switch the grid relay: __message__"
       },
       "grid_status": {
         "on_grid": "On-grid",

@@ -10,6 +10,7 @@ const {
   parseInventory,
   deriveGridStatus,
   hasGridController,
+  hasGridRelay,
   aggregateSoc,
   BatteryEnergyLedger,
   GatewayEnergyModel,
@@ -307,6 +308,29 @@ test.describe('off-grid detection', () => {
     assert.equal(m.snapshot(NOW, { fastIntervalSeconds: 15 }).has.gridController, false);
     m.recordInventoryAbsent(NOW + 1);
     assert.equal(m.snapshot(NOW + 1, { fastIntervalSeconds: 15 }).has.gridController, false);
+  });
+
+  test('a grid relay (go off-grid action) is only known for the IQ System Controller', () => {
+    assert.equal(hasGridRelay([ENPOWER_ON]), true);
+    assert.equal(hasGridRelay([collar()]), false);
+    assert.equal(hasGridRelay([C6CC, ENCHARGE_TIED]), false);
+    assert.equal(hasGridRelay([{ type: 'ENPOWER', devices: [] }]), false);
+    assert.equal(hasGridRelay(null), false);
+    assert.equal(parseInventory([ENCHARGE_TIED, ENPOWER_ON]).gridRelay, true);
+    assert.equal(parseInventory([ENCHARGE_TIED, collar()]).gridRelay, false);
+  });
+
+  test('snapshot: has.gridRelay is tri-state and false when the inventory is absent', () => {
+    const m = modelWith();
+    assert.equal(m.snapshot(NOW, { fastIntervalSeconds: 15 }).has.gridRelay, null);
+    m.recordInventory([ENCHARGE_TIED, ENPOWER_ON], NOW);
+    assert.equal(m.snapshot(NOW, { fastIntervalSeconds: 15 }).has.gridRelay, true);
+    m.recordInventory([ENCHARGE_TIED, collar()], NOW + 1);
+    const snap = m.snapshot(NOW + 1, { fastIntervalSeconds: 15 });
+    assert.equal(snap.has.gridRelay, false);
+    assert.equal(snap.has.gridController, true);
+    m.recordInventoryAbsent(NOW + 2);
+    assert.equal(m.snapshot(NOW + 2, { fastIntervalSeconds: 15 }).has.gridRelay, false);
   });
 
   test('snapshot: grid controller without a battery uses controller staleness, not the 30 min absent window', () => {

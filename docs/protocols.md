@@ -183,7 +183,8 @@ Array of groups `{ "type": "...", "devices": [...] }`.
 * `type: "COLLAR"` (IQ Meter Collar), per pyenphase fixture `8.3.1598_collar`: `admin_state` (seen: `88`), `admin_state_str` (seen: `ENCMN_MDE_ON_GRID`; HA core maps `ENCMN_MDE_OFF_GRID` to off-grid), `grid_state` (seen: `on_grid`; HA options `on_grid`/`off_grid`/`synchronizing`), `mid_state` (seen: `close`; HA options `close`/`open`), `collar_state` (seen: `Installed`). HA core notes that `grid_state` does not follow real outages while `admin_state_str` does.
 * `type: "C6 COMBINER CONTROLLER"`: `admin_state_str` (seen: `ENCMN_C6_CC_READY`), `fw_version`, `dmir_version`. No grid fields.
 * Off-grid detection (`grid_status` and `alarm_off_grid` on the Grid device) uses ENPOWER, then COLLAR, and appears only when one of them is in the inventory. The inventory is then refreshed on the fast tick with a 20 s minimum interval (effectively 30 s at the default 15 s fast interval). No off-grid payload has been captured live yet.
-* `GET /ivp/ensemble/relay`: defined in pyenphase but never parsed by it or by HA. Field contents unknown; not used.
+* `GET /ivp/ensemble/relay`: defined in pyenphase but never parsed by it or by HA. Field contents unknown; not read by the app. pyenphase and HA use the same path to write the grid relay (section 5.5).
+* ENPOWER `mains_admin_state` (`closed` / `open`): the relay position that was *requested*; HA's "Grid enabled" switch shows it. `mains_oper_state` is the position the relay is *actually* in, so off-grid detection reads `mains_oper_state`, not the admin state.
 * **`percentFull` vs `soc` disagree in nklerk's own fixtures** (power `soc` 58 / 55 vs inventory `percentFull` 41 / 38 for the same two serials). Either they were captured at different times or the sources differ. Which is authoritative is unproven; do not mix them inside one aggregate.
 * `part_num` (battery model, e.g. `830-00001-r01`; wanted to tell battery models apart) and `encharge_capacity` (per-unit capacity): not read by nklerk; (unverified on our hardware; used by pyenphase). Handle them as optional until a real fixture confirms them.
 * Other fields from earlier notes, not read by nklerk (unverified): `installed`, `temperature`, `operating`, `communicating`, `device_status`, `last_rpt_date`.
@@ -196,6 +197,14 @@ Array of groups `{ "type": "...", "devices": [...] }`.
 
 ### 5.4 Firmware limit on local battery writes
 From IQ Gateway (Envoy) firmware 8.2.4225, local writes for storage mode, reserve SoC and charge-from-grid are rejected or ignored (BACKLOG research, July 2026, citing Home Assistant's `enphase_envoy` documentation). Treat local tariff/battery-setting endpoints as research references only; control goes through the cloud API (section 7).
+
+### 5.5 `POST /ivp/ensemble/relay` - grid relay, go off-grid / on-grid (unverified)
+Source: pyenphase `main` (`Envoy.go_off_grid()` / `go_on_grid()`, `URL_GRID_RELAY`) and the HA core `enphase_envoy` "Grid enabled" switch (`dev`), both checked 2026-12-11. Not yet tested on a live system.
+* `POST https://<ip>/ivp/ensemble/relay`, `Content-Type: application/json`. Body `{"mains_admin_state": "open"}` disconnects the house from the grid (off-grid, on backup power); `{"mains_admin_state": "closed"}` reconnects it.
+* Requires an IQ System Controller (`ENPOWER` in the inventory, section 5.2). pyenphase refuses the call without one, and HA only offers the switch then. No write endpoint is known for the IQ Meter Collar.
+* Token type: neither source checks for an installer token, and HA normally runs with an owner token, so an owner token probably works (unverified). The response body is unknown; pyenphase parses it as JSON.
+* After the write, HA refreshes its data; the switch reads `mains_admin_state == "closed"` from the inventory.
+* The app offers this as a Grid device action card, shown only when the inventory contains an ENPOWER. The card only sends the request: the off-grid status keeps coming from the inventory (`mains_oper_state`, section 5.2), which the app re-reads right after the write. Reconnecting passes through synchronization with the grid, which can take a while.
 
 ---
 
