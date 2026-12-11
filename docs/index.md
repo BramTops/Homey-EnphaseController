@@ -27,7 +27,7 @@ The app can do more than watch: with the right account and hardware you can **sw
 
 ## What's new
 
-The latest version is **2.1.0**: a new energy distribution widget and the IQ Gateway (Envoy) Wi-Fi signal. Version **2.2.0** is [in testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/): off-grid detection with new Flows, and automatic reconnection when the gateway gets a new IP address. See the full [changelog](changelog.md).
+The latest version is **2.1.0**: a new energy distribution widget and the IQ Gateway (Envoy) Wi-Fi signal. Version **2.2.1** is [in testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/): off-grid detection with new Flows, switching the house off-grid on purpose, and automatic reconnection when the gateway gets a new IP address. See the full [changelog](changelog.md).
 
 ## Highlights
 

@@ -31,8 +31,6 @@
       "iq",
       "inverter",
       "control",
-      "installer",
-      "maintainer",
       "solar",
       "microinverter",
       "energy",
@@ -40,7 +38,13 @@
       "dynamic tariffs",
       "battery",
       "grid",
-      "energy flow"
+      "energy flow",
+      "home battery",
+      "consumption",
+      "export limit",
+      "negative prices",
+      "power outage",
+      "off-grid"
     ],
     "nl": [
       "enphase",
@@ -48,8 +52,6 @@
       "iq",
       "omvormer",
       "sturing",
-      "installateur",
-      "beheerder",
       "zonnepanelen",
       "micro-omvormer",
       "energie",
@@ -57,7 +59,13 @@
       "dynamische tarieven",
       "batterij",
       "net",
-      "energiestroom"
+      "energiestroom",
+      "thuisbatterij",
+      "verbruik",
+      "terugleverbeperking",
+      "negatieve prijzen",
+      "stroomstoring",
+      "off-grid"
     ],
     "fr": [
       "enphase",
@@ -65,8 +73,6 @@
       "iq",
       "onduleur",
       "contrôle",
-      "installateur",
-      "mainteneur",
       "solaire",
       "micro-onduleur",
       "énergie",
@@ -74,7 +80,13 @@
       "tarifs dynamiques",
       "batterie",
       "réseau",
-      "flux d'énergie"
+      "flux d'énergie",
+      "batterie domestique",
+      "consommation",
+      "limitation d'injection",
+      "prix négatifs",
+      "coupure de courant",
+      "hors réseau"
     ],
     "de": [
       "enphase",
@@ -82,8 +94,6 @@
       "iq",
       "wechselrichter",
       "steuerung",
-      "installateur",
-      "wartung",
       "solar",
       "mikro-wechselrichter",
       "energie",
@@ -91,7 +101,13 @@
       "dynamische tarife",
       "batterie",
       "netz",
-      "energiefluss"
+      "energiefluss",
+      "heimspeicher",
+      "verbrauch",
+      "einspeisebegrenzung",
+      "negative preise",
+      "stromausfall",
+      "netzunabhängig"
     ]
   },
   "permissions": [],

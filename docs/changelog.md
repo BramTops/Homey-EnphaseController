@@ -11,19 +11,21 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 - 3-7 words per line.
 - .homeychangelog.json: no "- " prefixes, items separated by " \n", both `en` and `nl`.
 - Release status in headings: use "(In development)" for unreleased work, "([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))" for test builds, and "(YYYY-MM-DD)" once released.
+
+Homey store vs. this page:
+- The Homey store freezes each version's text from .homeychangelog.json when that build is published; later edits to older entries never reach the store. It lists every build, test-only ones included, dated by build date.
+- So leave published entries in .homeychangelog.json as they are; it mirrors the store.
+- This page lists public releases only: merge test-only versions into the public release that followed, dated by the day it went live. Which builds went live is only visible in the Homey Developer Tools build list.
 -->
 
 All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
-## 2.2.1 (In development)
-
-- Adds [switching the house off-grid](guides/off-grid.md#going-off-grid-on-purpose).
-- New devices default to [Always on](devices/solar.md#always-on).
-
-## 2.2.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
+## 2.2.1 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Detects [power outages (off-grid)](guides/off-grid.md).
 - Adds [Flows for off-grid status](guides/off-grid.md#flow-cards).
+- Adds [switching the house off-grid](guides/off-grid.md#going-off-grid-on-purpose).
+- New devices default to [Always on](devices/solar.md#always-on).
 - [Reconnects after IQ Gateway (Envoy) IP changes](guides/data-freshness.md#when-the-gateway-doesnt-answer).
 - Fixes and improves device repair.
 
