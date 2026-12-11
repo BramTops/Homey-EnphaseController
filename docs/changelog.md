@@ -15,14 +15,14 @@ Store rules, for this file and .homeychangelog.json (JSON cannot hold comments, 
 
 All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
-## 2.2.0 (In development)
+## 2.2.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Detects [power outages (off-grid)](guides/off-grid.md).
 - Adds [Flows for off-grid status](guides/off-grid.md#flow-cards).
 - [Reconnects after IQ Gateway (Envoy) IP changes](guides/data-freshness.md#when-the-gateway-doesnt-answer).
 - Fixes and improves device repair.
 
-## 2.1.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
+## 2.1.0 (2026-12-10)
 
 - Adds [energy distribution widget](widgets.md#energy-distribution).
 - Shows [IQ Gateway (Envoy) Wi-Fi signal](devices/solar.md#measurements).
