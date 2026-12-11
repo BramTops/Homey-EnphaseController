@@ -25,6 +25,10 @@ Enphase Controller connects your **Homey Pro** to the **Enphase IQ Gateway (Envo
 
 The app can do more than watch: with the right account and hardware you can **switch solar production on and off** or **limit what you export** when it matters, for example when energy prices go negative. It also keeps an eye on every microinverter and **alerts you when a panel goes quiet or underperforms**, long before it shows up on your bill.
 
+## What's new
+
+The latest version is **2.1.0**: a new energy distribution widget and the IQ Gateway (Envoy) Wi-Fi signal. Version **2.2.0** is [in testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/): off-grid detection with new Flows, and automatic reconnection when the gateway gets a new IP address. See the full [changelog](changelog.md).
+
 ## Highlights
 
 - **Live solar power**: every 15 seconds by default, straight from the gateway on your network. Energy today and lifetime totals.
@@ -81,10 +85,6 @@ The full walkthrough, including which Enphase account to use, is in [Getting sta
 - [FAQ and troubleshooting](faq.md): common questions and solutions.
 
 **For developers:** the [Gateway API reference](protocols.md) documents the local Enphase gateway endpoints this app uses, with what is known and what is still uncertain.
-
-## What's new
-
-The latest version is **2.1.0**: a new energy distribution widget and the IQ Gateway (Envoy) Wi-Fi signal. Version **2.2.0** is [in testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/): off-grid detection with new Flows, and automatic reconnection when the gateway gets a new IP address. See the full [changelog](changelog.md).
 
 ## Support
 
