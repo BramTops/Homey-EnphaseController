@@ -1,9 +1,9 @@
 {
   "2.2.1": {
-    "en": "Adds Flow to go off-grid.",
-    "nl": "Nieuwe Flow om off-grid te gaan.",
-    "fr": "Ajoute un Flow pour passer hors réseau.",
-    "de": "Neuer Flow zum netzunabhängigen Betrieb."
+    "en": "Adds switching the house off-grid. \nNew devices default to Always on.",
+    "nl": "Huis kan off-grid worden geschakeld. \nNieuwe apparaten standaard Altijd aan.",
+    "fr": "Permet de basculer la maison hors réseau. \nNouveaux appareils toujours activés par défaut.",
+    "de": "Haus kann vom Netz getrennt werden. \nNeue Geräte standardmäßig immer eingeschaltet."
   },
   "2.2.0": {
     "en": "Detects power outages (off-grid). \nAdds Flows for off-grid status. \nReconnects after Envoy address changes. \nFixes and improves device repair.",

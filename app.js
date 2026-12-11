@@ -535,7 +535,6 @@ class EnphaseController extends Homey.App {
     });
   }
 
-  // Re-read the inventory now (or on the next tick if a background refresh is running), e.g. after a grid relay write.
   refreshInventory(serial) {
     const rt = this.gateways.get(serial);
     if (!rt) return;

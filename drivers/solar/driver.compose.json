@@ -242,7 +242,7 @@
             "fr": "Empêche cet appareil de s'éteindre, même lors de l'exécution de Flows « Éteindre tous les appareils ».",
             "de": "Verhindert, dass dieses Gerät ausgeschaltet wird, auch wenn Flows „Alle Geräte ausschalten“ ausgeführt werden."
           },
-          "value": false
+          "value": true
         },
         {
           "id": "ignore_production_meter",

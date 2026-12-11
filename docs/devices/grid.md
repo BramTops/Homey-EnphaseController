@@ -76,7 +76,7 @@ Only with an **IQ System Controller** or **IQ Meter Collar**. These capabilities
 
 What each status means, how fast an outage is detected and which Flow card fires when is explained in [Off-grid detection](../guides/off-grid.md).
 
-With an **IQ System Controller** you can also switch the house off-grid yourself with a Flow. See [Going off-grid on purpose](../guides/off-grid.md#going-off-grid-on-purpose).
+With an **IQ System Controller** the device also gets an **on/off** switch (**Grid connection**): *off* switches the house off-grid, *on* reconnects it. [Always on](#always-on) prevents this and is enabled by default. See [Going off-grid on purpose](../guides/off-grid.md#going-off-grid-on-purpose).
 
 ## Settings
 
@@ -84,6 +84,7 @@ With an **IQ System Controller** you can also switch the house off-grid yourself
 |:--|:--|:--|
 | [Email address / Password](#email-address-and-password) | from pairing | Enphase account |
 | [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | IQ Gateway (Envoy) |
+| [Always on](#always-on) | On | Advanced |
 | [Update interval](#update-interval) | 15 s | Advanced |
 | [Per-phase values](#per-phase-values-setting) | Off | Advanced |
 
@@ -91,11 +92,20 @@ With an **IQ System Controller** you can also switch the house off-grid yourself
 
 The Enphase account the app uses to log in to the gateway. **Leave the password empty** to keep the saved one. Only enter it after you changed your password at Enphase, or to switch to another account. The new login is tested first; if it fails, the old one keeps working.
 
-The Grid device mostly only reads, so an owner account is enough. An owner account is also expected to work for the *Go off-grid* card, but that hasn't been confirmed yet.
+An owner account is enough. An owner account is also expected to work for switching off-grid, but that hasn't been confirmed yet.
 
 ### Serial number and local IP address
 
 Which gateway this device belongs to. Both are filled in during pairing. The app **finds the gateway again by itself** when it gets a new IP address. Enter an IP address, not a hostname.
+
+### Always on
+
+{: .hardware }
+Only has an effect with an **IQ System Controller**.
+
+**How it works:** the house can't be switched off-grid. *Off* is refused, including from *Turn all devices off* Flows, and you get the message *This device is set to 'Always on'*. Turning it on while the house is switched off-grid reconnects it right away. **On by default.**
+
+**Why use it?** Homey's *Turn all devices off* (for example in an "away" or "night" Flow) would otherwise also disconnect your house from the grid.
 
 ### Update interval
 
@@ -137,11 +147,7 @@ Plus Homey's standard cards, such as *Grid power changed*.
 |:--|:--|
 | *The house is / is not off-grid* | *Synchronizing* counts as off-grid; *Unknown* does not. |
 
-### Then…
-
-| Card | Notes |
-|:--|:--|
-| *Go off-grid or back on the grid* | Only with an IQ System Controller. The grid status follows what the gateway reports, not the card. [More](../guides/off-grid.md#going-off-grid-on-purpose) |
+With an IQ System Controller, Homey's standard on/off cards (*Turn on*, *Turn off*, *Turned on/off*, *Is on*) switch or check the grid connection. The grid status follows what the gateway reports, not the switch. [More](../guides/off-grid.md#going-off-grid-on-purpose)
 
 ## Good to know
 

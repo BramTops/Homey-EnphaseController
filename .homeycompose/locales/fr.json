@@ -85,7 +85,8 @@
         "credentials_rejected": "Enphase n'a pas accepté cette adresse e-mail et ce mot de passe. Vérifiez qu'il n'y a pas de fautes de frappe.",
         "password_required": "Saisissez le mot de passe de ce compte Enphase.",
         "save_settings_failed": "Échec de l'enregistrement des paramètres : erreur de connexion : __message__",
-        "grid_relay_failed": "Impossible de commuter le relais réseau : __message__"
+        "grid_relay_failed": "Impossible de commuter le relais réseau : __message__",
+        "always_on": "Cet appareil est réglé sur « Toujours activé », la maison ne peut donc pas être basculée hors réseau."
       },
       "grid_status": {
         "on_grid": "Sur le réseau",

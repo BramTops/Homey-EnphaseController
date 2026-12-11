@@ -81,7 +81,7 @@ How these work together, what each mode does and what to expect from the gateway
 |:--|:--|:--|
 | [Email address / Password](#email-address-and-password) | from pairing | Enphase account |
 | [Serial number / Local IP address](#serial-number-and-local-ip-address) | from pairing | IQ Gateway (Envoy) |
-| [Always on](#always-on) | Off | Advanced |
+| [Always on](#always-on) | On (devices added before 2.2.1: Off) | Advanced |
 | [Ignore production meter](#ignore-production-meter) | Off (pairing may turn it on) | Advanced |
 | [Self-use offset](#self-use-offset) | 0 W | Advanced |
 | [Update interval](#update-interval) | 15 s | Advanced |

@@ -85,7 +85,8 @@
         "credentials_rejected": "Enphase did not accept this email address and password. Check for typos.",
         "password_required": "Enter the password of this Enphase account.",
         "save_settings_failed": "Failed to save settings: Connection error: __message__",
-        "grid_relay_failed": "Could not switch the grid relay: __message__"
+        "grid_relay_failed": "Could not switch the grid relay: __message__",
+        "always_on": "This device is set to 'Always on', so the house cannot be switched off-grid."
       },
       "grid_status": {
         "on_grid": "On-grid",

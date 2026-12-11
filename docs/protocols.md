@@ -204,7 +204,7 @@ Source: pyenphase `main` (`Envoy.go_off_grid()` / `go_on_grid()`, `URL_GRID_RELA
 * Requires an IQ System Controller (`ENPOWER` in the inventory, section 5.2). pyenphase refuses the call without one, and HA only offers the switch then. No write endpoint is known for the IQ Meter Collar.
 * Token type: neither source checks for an installer token, and HA normally runs with an owner token, so an owner token probably works (unverified). The response body is unknown; pyenphase parses it as JSON.
 * After the write, HA refreshes its data; the switch reads `mains_admin_state == "closed"` from the inventory.
-* The app offers this as a Grid device action card, shown only when the inventory contains an ENPOWER. The card only sends the request: the off-grid status keeps coming from the inventory (`mains_oper_state`, section 5.2), which the app re-reads right after the write. Reconnecting passes through synchronization with the grid, which can take a while.
+* The app maps this to Homey's `onoff` capability on the Grid device, added only when the inventory contains an ENPOWER. `onoff` shows `mains_admin_state` from the inventory. Switching only sends the request: the off-grid status keeps coming from the inventory (`mains_oper_state`, section 5.2), which the app re-reads right after the write. Reconnecting passes through synchronization with the grid, which can take a while.
 
 ---
 

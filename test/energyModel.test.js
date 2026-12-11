@@ -11,6 +11,7 @@ const {
   deriveGridStatus,
   hasGridController,
   hasGridRelay,
+  deriveGridRelayClosed,
   aggregateSoc,
   BatteryEnergyLedger,
   GatewayEnergyModel,
@@ -318,6 +319,25 @@ test.describe('off-grid detection', () => {
     assert.equal(hasGridRelay(null), false);
     assert.equal(parseInventory([ENCHARGE_TIED, ENPOWER_ON]).gridRelay, true);
     assert.equal(parseInventory([ENCHARGE_TIED, collar()]).gridRelay, false);
+  });
+
+  test('grid relay position comes from ENPOWER mains_admin_state only', () => {
+    assert.equal(deriveGridRelayClosed([{ type: 'ENPOWER', devices: [{ mains_admin_state: 'closed', mains_oper_state: 'open' }] }]), true);
+    assert.equal(deriveGridRelayClosed([{ type: 'ENPOWER', devices: [{ mains_admin_state: 'open', mains_oper_state: 'closed' }] }]), false);
+    assert.equal(deriveGridRelayClosed([{ type: 'ENPOWER', devices: [{ mains_oper_state: 'closed' }] }]), null);
+    assert.equal(deriveGridRelayClosed([collar()]), null);
+  });
+
+  test('snapshot: gridRelayClosed is only reported from a fresh inventory', () => {
+    const m = modelWith();
+    m.setFastIntervalMs(15000);
+    m.recordInventory([{ type: 'ENPOWER', devices: [{ mains_admin_state: 'open', mains_oper_state: 'open' }] }], NOW);
+    let snap = m.snapshot(NOW, { fastIntervalSeconds: 15 });
+    assert.equal(snap.gridRelayClosed, false);
+    assert.equal(snap.fields.gridRelayClosed.status, 'fresh');
+    snap = m.snapshot(NOW + 10 * 60 * 1000, { fastIntervalSeconds: 15 });
+    assert.equal(snap.gridRelayClosed, null);
+    assert.equal(snap.fields.gridRelayClosed.status, 'stale');
   });
 
   test('snapshot: has.gridRelay is tri-state and false when the inventory is absent', () => {

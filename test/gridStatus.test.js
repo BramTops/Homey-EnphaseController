@@ -102,7 +102,7 @@ test.describe('GridDevice.applyGridStatus', () => {
     'driver.grid.grid_status.unknown': 'Unknown',
   };
 
-  function fakeGridDevice(initialCaps = {}) {
+  function fakeGridDevice(initialCaps = {}, settings = {}) {
     const caps = new Map(Object.entries(initialCaps));
     const writes = [];
     const triggers = [];
@@ -112,6 +112,10 @@ test.describe('GridDevice.applyGridStatus', () => {
       triggers,
       log() { },
       error() { },
+      getSetting: (key) => settings[key],
+      registerGridRelayListener() {
+        this.relayListener = true;
+      },
       hasCapability: (id) => caps.has(id),
       getCapabilityValue: (id) => (caps.has(id) ? caps.get(id) : null),
       async addCapability(id) {
@@ -134,10 +138,11 @@ test.describe('GridDevice.applyGridStatus', () => {
     };
   }
 
-  const state = (gridStatus, status, gridController = true, gridRelay = false) => ({
+  const state = (gridStatus, status, gridController = true, gridRelay = false, gridRelayClosed = null) => ({
     has: { gridController, gridRelay },
     gridStatus,
-    fields: { gridStatus: { status, source: 'inventory' } },
+    gridRelayClosed,
+    fields: { gridStatus: { status, source: 'inventory' }, gridRelayClosed: { status, source: 'inventory' } },
   });
 
   test('does not add capabilities when no grid controller is present', async () => {
@@ -186,15 +191,46 @@ test.describe('GridDevice.applyGridStatus', () => {
     ]);
   });
 
-  test('adds grid_relay_control only with an IQ System Controller (gridRelay)', async () => {
+  test('adds onoff (grid relay) only with an IQ System Controller (gridRelay)', async () => {
     const collarOnly = fakeGridDevice();
     await GridDevice.prototype.applyGridStatus.call(collarOnly, state('connected', 'fresh', true, false));
     assert.equal(collarOnly.hasCapability('grid_status'), true);
-    assert.equal(collarOnly.hasCapability('grid_relay_control'), false);
+    assert.equal(collarOnly.hasCapability('onoff'), false);
+    assert.equal(collarOnly.relayListener, undefined);
 
     const enpower = fakeGridDevice();
     await GridDevice.prototype.applyGridStatus.call(enpower, state('connected', 'fresh', true, true));
-    assert.equal(enpower.hasCapability('grid_relay_control'), true);
+    assert.equal(enpower.hasCapability('onoff'), true);
+    assert.equal(enpower.relayListener, true);
+  });
+
+  test('onoff follows the reported relay position, never the off-grid status', async () => {
+    const dev = fakeGridDevice({ onoff: true, grid_status: 'on_grid', alarm_off_grid: false });
+    // Outage: the relay request stays closed, the actual position is open
+    await GridDevice.prototype.applyGridStatus.call(dev, state('disconnected', 'fresh', true, true, true));
+    assert.equal(dev.getCapabilityValue('onoff'), true);
+    assert.equal(dev.getCapabilityValue('grid_status'), 'off_grid');
+
+    await GridDevice.prototype.applyGridStatus.call(dev, state('disconnected', 'fresh', true, true, false));
+    assert.equal(dev.getCapabilityValue('onoff'), false);
+
+    await GridDevice.prototype.applyGridStatus.call(dev, state('disconnected', 'fresh', true, true, null));
+    await GridDevice.prototype.applyGridStatus.call(dev, state('unknown', 'stale', true, true, true));
+    assert.equal(dev.getCapabilityValue('onoff'), false);
+  });
+
+  test('setGridRelay refuses to switch off-grid with Always on', async () => {
+    const dev = fakeGridDevice({}, { always_on: true });
+    const calls = [];
+    dev.api = {
+      setGridRelay: async (onGrid) => {
+        calls.push(onGrid);
+      },
+    };
+    dev.homey.app = { refreshInventory: () => { } };
+    await assert.rejects(GridDevice.prototype.setGridRelay.call(dev, false), /driver\.grid\.error\.always_on/);
+    await GridDevice.prototype.setGridRelay.call(dev, true);
+    assert.deepEqual(calls, [true]);
   });
 
   test('setGridRelay only sends the command and re-reads the inventory; it never writes the grid status', async () => {

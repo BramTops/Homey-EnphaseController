@@ -17,7 +17,8 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
 ## 2.2.1 (In development)
 
-- Adds [Flow to go off-grid](guides/off-grid.md#going-off-grid-on-purpose).
+- Adds [switching the house off-grid](guides/off-grid.md#going-off-grid-on-purpose).
+- New devices default to [Always on](devices/solar.md#always-on).
 
 ## 2.2.0 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 

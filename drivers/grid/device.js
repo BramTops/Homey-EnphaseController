@@ -109,6 +109,7 @@ class GridDevice extends Homey.Device {
     this.destroyed = false;
     this.lastState = null;
     this.phases = new PhaseCapabilities(this, GRID_PHASE_GROUPS, settings.phase_capabilities);
+    this.registerGridRelayListener();
 
     this.registerWithApp(settings.envoy_serial);
   }
@@ -249,12 +250,17 @@ class GridDevice extends Homey.Device {
         }
       }
     }
-    // Marker that shows the grid relay action card ($filter); kept like the capabilities above.
-    if (has.gridRelay === true && !this.hasCapability('grid_relay_control')) {
-      this.log('IQ System Controller detected: adding grid_relay_control (grid relay action).');
-      await this.addCapability('grid_relay_control').catch((err) => {
-        this.error('Failed to add capability grid_relay_control:', err.message);
+    if (has.gridRelay === true && !this.hasCapability('onoff')) {
+      this.log('IQ System Controller detected: adding onoff (grid relay).');
+      await this.addCapability('onoff').catch((err) => {
+        this.error('Failed to add capability onoff:', err.message);
       });
+      this.registerGridRelayListener();
+    }
+    const relay = state.fields && state.fields.gridRelayClosed;
+    if (this.hasCapability('onoff') && relay && relay.status === 'fresh' && typeof state.gridRelayClosed === 'boolean'
+      && this.getCapabilityValue('onoff') !== state.gridRelayClosed) {
+      await this.setCapabilityValue('onoff', state.gridRelayClosed);
     }
     if (!this.hasCapability('grid_status')) return;
 
@@ -280,8 +286,18 @@ class GridDevice extends Homey.Device {
       .catch(this.error);
   }
 
-  // Only asks the gateway to switch; grid_status and alarm_off_grid keep following the inventory, re-read right away.
+  registerGridRelayListener() {
+    if (this.gridRelayListenerRegistered || !this.hasCapability('onoff')) return;
+    this.registerCapabilityListener('onoff', async (value) => this.setGridRelay(value));
+    this.gridRelayListenerRegistered = true;
+  }
+
+  // Never writes grid_status or alarm_off_grid: those only come from detection.
   async setGridRelay(onGrid) {
+    if (!onGrid && this.getSetting('always_on')) {
+      this.log('Cannot switch off-grid: "Always on" setting is enabled.');
+      throw new Error(this.homey.__('driver.grid.error.always_on'));
+    }
     try {
       await this.api.setGridRelay(onGrid);
     } catch (err) {
@@ -497,6 +513,13 @@ class GridDevice extends Homey.Device {
         const key = err.code === EnvoyApi.CREDENTIALS_REJECTED ? 'credentials_rejected' : 'save_settings_failed';
         throw new Error(this.homey.__(`driver.grid.error.${key}`, { message: err.message }));
       }
+    }
+
+    // Same as Enphase Solar: enabling 'Always on' reconnects the house.
+    if (changedKeys.includes('always_on') && newSettings.always_on
+      && this.hasCapability('onoff') && this.getCapabilityValue('onoff') === false) {
+      this.log('"Always on" enabled while off-grid: reconnecting to the grid.');
+      this.setGridRelay(true).catch(this.error);
     }
 
     if (changedKeys.includes('phase_capabilities')) {

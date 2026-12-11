@@ -87,7 +87,8 @@
         "invalid_ip": "Ongeldig IP-adres. Voer het IP-adres van de gateway in (bijvoorbeeld 10.0.0.123), geen hostnaam.",
         "credentials_rejected": "Enphase heeft dit e-mailadres en wachtwoord niet geaccepteerd. Controleer op typefouten.",
         "password_required": "Vul het wachtwoord van dit Enphase-account in.",
-        "grid_relay_failed": "Kon het netrelais niet schakelen: __message__"
+        "grid_relay_failed": "Kon het netrelais niet schakelen: __message__",
+        "always_on": "Dit apparaat staat ingesteld op 'Altijd aan', dus het huis kan niet off-grid worden geschakeld."
       },
       "grid_status": {
         "on_grid": "Op het net",

@@ -25,6 +25,14 @@
     "last_update"
   ],
   "capabilitiesOptions": {
+    "onoff": {
+      "title": {
+        "en": "Grid connection",
+        "nl": "Netaansluiting",
+        "fr": "Connexion au réseau",
+        "de": "Netzverbindung"
+      }
+    },
     "measure_power": {
       "title": {
         "en": "Grid power",
@@ -225,6 +233,23 @@
         "de": "Erweiterte Einstellungen"
       },
       "children": [
+        {
+          "id": "always_on",
+          "type": "checkbox",
+          "label": {
+            "en": "Always on",
+            "nl": "Altijd aan",
+            "fr": "Toujours activé",
+            "de": "Immer eingeschaltet"
+          },
+          "hint": {
+            "en": "Prevent the house from being switched off-grid, even when running 'Turn all devices off' flows. Only applies with an IQ System Controller.",
+            "nl": "Voorkom dat het huis off-grid wordt geschakeld, zelfs bij 'Schakel alle apparaten uit'-flows. Alleen van toepassing met een IQ System Controller.",
+            "fr": "Empêche la maison d'être basculée hors réseau, même lors de l'exécution de Flows « Éteindre tous les appareils ». Ne s'applique qu'avec un IQ System Controller.",
+            "de": "Verhindert, dass das Haus vom Netz getrennt wird, auch wenn Flows „Alle Geräte ausschalten“ ausgeführt werden. Gilt nur mit einem IQ System Controller."
+          },
+          "value": true
+        },
         {
           "id": "poll_interval",
           "type": "number",

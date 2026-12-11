@@ -71,12 +71,16 @@ The first value after the capability is added doesn't fire *The grid status chan
 {: .hardware }
 Requires an **IQ System Controller**. Not available with an IQ Meter Collar.
 
-With a System Controller, the Grid device also gets the *Then* card **Go off-grid or back on the grid**. It asks the System Controller to disconnect the house from the grid, so it runs on the battery, or to connect it again.
+With a System Controller, the Grid device can be **turned on and off**, like other Homey devices. *Off* asks the System Controller to disconnect the house from the grid, so it runs on the battery. *On* connects it again. Use Homey's standard *Turn on* and *Turn off* cards, or the switch on the device.
 
-- The **Grid status** doesn't change when the card runs. It changes only when the IQ Gateway (Envoy) reports that the house really is off-grid or back on the grid. The app checks right after the card runs, so this usually takes a few seconds.
+{: .note }
+**[Always on](../devices/grid.md#always-on) is enabled by default**, so the house can't be switched off-grid by accident, for example by a *Turn all devices off* Flow. Turn it off in the device settings first.
+
+- **On/off** shows what the IQ Gateway (Envoy) reports was requested. The **Grid status** shows where the house really is. During a power outage the device can stay *on* while the status is *Off-grid*.
+- The **Grid status** doesn't change when you switch. It changes only when the gateway reports that the house really is off-grid or back on the grid. The app checks right after you switch, so this usually takes a few seconds.
 - Going back on the grid first passes through **Synchronizing with grid**. That can take a while.
 - The *went off-grid* and *back on the grid* cards also fire when you switch on purpose.
-- If the gateway refuses the command, the Flow shows an error.
+- If the gateway refuses the command, you get an error.
 
 {: .warning }
 > While off-grid, the whole house runs on the battery and nothing recharges it from the grid. Keep an eye on the battery level, and check with your installer before using this regularly.

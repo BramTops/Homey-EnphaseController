@@ -13,9 +13,6 @@ class GridDriver extends Homey.Driver {
 
     this.homey.flow.getConditionCard('grid_is_off_grid')
       .registerRunListener(async ({ device }) => isOffGrid(device.getCapabilityValue('grid_status')));
-
-    this.homey.flow.getActionCard('grid_set_relay')
-      .registerRunListener(async ({ device, mode }) => device.setGridRelay(mode === 'on_grid'));
   }
 
   async onPair(session) {
@@ -23,7 +20,6 @@ class GridDriver extends Homey.Driver {
       deviceNameKey: 'driver.grid.name',
       deviceIdSuffix: 'grid',
       errorPrefix: 'driver.grid',
-      // Read-only driver: no production-control probe (allowProductionLimitProbe defaults to false).
       reuseKey: 'grid',
     });
   }
