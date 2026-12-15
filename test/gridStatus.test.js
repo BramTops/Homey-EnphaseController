@@ -70,10 +70,10 @@ test.describe('offGridAlarm', () => {
     return { alarm, changes };
   };
 
-  test('known sides set the alarm, unknown and synchronizing keep it', () => {
+  test('synchronizing sets the off-grid alarm and unknown preserves it', () => {
     assert.equal(offGridAlarm('off_grid'), true);
     assert.equal(offGridAlarm('on_grid'), false);
-    assert.equal(offGridAlarm('synchronizing'), null);
+    assert.equal(offGridAlarm('synchronizing'), true);
     assert.equal(offGridAlarm('unknown'), null);
   });
 
@@ -85,8 +85,8 @@ test.describe('offGridAlarm', () => {
     assert.deepEqual(run(['off_grid', 'unknown', 'off_grid', 'unknown', 'on_grid', 'unknown', 'on_grid'], false).changes, ['on', 'off']);
   });
 
-  test('synchronizing without a preceding outage leaves the alarm off', () => {
-    assert.deepEqual(run(['synchronizing', 'on_grid'], false).changes, []);
+  test('synchronizing alone raises the alarm once until reconnection', () => {
+    assert.deepEqual(run(['synchronizing', 'synchronizing', 'on_grid'], false).changes, ['on', 'off']);
   });
 
   test('an alarm still on from before an app restart turns off once the grid is back', () => {
@@ -175,6 +175,15 @@ test.describe('GridDevice.applyGridStatus', () => {
       { cardId: 'grid_connection_status_changed', tokens: { status: 'Unknown', off_grid: false } },
       { cardId: 'grid_connection_status_changed', tokens: { status: 'On-grid', off_grid: false } },
     ]);
+  });
+
+  test('tracks an outage when the gateway only reports synchronizing before reconnecting', async () => {
+    const dev = fakeGridDevice({ grid_status: 'on_grid', alarm_off_grid: false });
+    await GridDevice.prototype.applyGridStatus.call(dev, state('synchronizing', 'fresh'));
+    await GridDevice.prototype.applyGridStatus.call(dev, state('connected', 'fresh'));
+
+    const alarmWrites = dev.writes.filter(([id]) => id === 'alarm_off_grid').map(([, v]) => v);
+    assert.deepEqual(alarmWrites, [true, false]);
   });
 
   test('preserves last state on restart before inventory arrives and clears alarm when grid returns', async () => {

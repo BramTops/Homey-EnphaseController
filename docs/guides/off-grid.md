@@ -54,7 +54,7 @@ After an app restart, the last known status stays until a fresh reading arrives.
 
 | Card | Type | Fires / is true when |
 |:--|:--|:--|
-| *The house went off-grid* | When | **Once** when the status becomes Off-grid. Not on connection losses or synchronizing. |
+| *The house went off-grid* | When | **Once** when the gateway first reports Off-grid or Synchronizing, whichever comes first. Losing contact with the gateway does not trigger this card. |
 | *The house is back on the grid* | When | **Once** when the status becomes On-grid again. Synchronizing doesn't count, so it fires after reconnection is finished. |
 | *The grid status changed* | When | On **every** change, including to and from Unknown and Synchronizing. Tokens: **Grid status** (text) and **Off-grid** (yes/no). |
 | *The house is / is not off-grid* | And | Off-grid and Synchronizing count as off-grid. Unknown does not. |

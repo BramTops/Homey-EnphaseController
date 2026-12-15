@@ -72,7 +72,7 @@ Only with an **IQ System Controller** or **IQ Meter Collar**. These capabilities
 | Capability | Values | Description |
 |:--|:--|:--|
 | **Grid status** | On-grid, Off-grid, Synchronizing with grid, Unknown | Whether the house runs on the grid or on backup power. |
-| **Off-grid** | alarm on / off | On while the house runs on backup power. |
+| **Off-grid** | alarm on / off | On while the house runs on backup power, including while synchronizing with the grid. |
 
 What each status means, how fast an outage is detected and which Flow card fires when is explained in [Off-grid detection](../guides/off-grid.md).
 
