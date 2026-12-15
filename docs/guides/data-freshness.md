@@ -37,7 +37,7 @@ The app is built so that **a short hiccup never causes wrong values or false ala
 - **Widgets show *Outdated*** for readings that are too old, instead of showing them as current.
 - **30 minutes of grace.** A device only becomes **unavailable** after **30 minutes** of continuous errors. A gateway reboot or a Wi-Fi drop doesn't make your devices flip, so it doesn't fire Flows either.
 - **[Grid status](off-grid.md)** becomes *Unknown* after about 90 seconds without fresh data, but the off-grid Flows ignore this.
-- **New IP address?** When the gateway can't be reached, the app looks for it on the network and switches to its new address by itself.
+- **New IP address?** A gateway connected by both Ethernet and Wi-Fi can have two IP addresses. The app keeps using the current address while it works. If it can't reach the gateway, it looks for another address and checks the gateway's serial number before switching.
 
 ## Energy counters
 

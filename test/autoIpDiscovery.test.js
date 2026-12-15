@@ -79,10 +79,10 @@ test.describe('EnvoyApi Auto-IP discovery listeners', () => {
     existing.address = '192.168.1.42';
     existing.emit('addressChanged', existing);
 
-    assert.equal(api.envoyIp, '192.168.1.42');
-    assert.equal(api.sessionCookie, null);
-    assert.equal(api._supersededIp, '192.168.1.31');
-    assert.deepEqual(updates, ['192.168.1.42']);
+    assert.equal(api.envoyIp, '192.168.1.31');
+    assert.equal(api.sessionCookie, 'session=old');
+    assert.equal(api._supersededIp, null);
+    assert.deepEqual(updates, []);
 
     api.destroy();
     assert.equal(existing.listenerCount('addressChanged'), 0);
@@ -98,15 +98,16 @@ test.describe('EnvoyApi Auto-IP discovery listeners', () => {
     assert.equal(api.envoyIp, '192.168.1.31');
     assert.equal(other.listenerCount('addressChanged'), 0);
 
-    const mine = makeDiscoveryResult({ id: SERIAL, address: '192.168.1.31' });
+    const mine = makeDiscoveryResult({ id: SERIAL, address: '192.168.1.42' });
     strategy.emit('result', mine);
     assert.equal(api.envoyIp, '192.168.1.31');
     assert.equal(mine.listenerCount('addressChanged'), 1);
 
     mine.address = '192.168.1.55';
     mine.emit('addressChanged', mine);
-    assert.equal(api.envoyIp, '192.168.1.55');
-    assert.deepEqual(updates, ['192.168.1.55']);
+    assert.equal(api.envoyIp, '192.168.1.31');
+    assert.equal(api.sessionCookie, 'session=old');
+    assert.deepEqual(updates, []);
 
     api.destroy();
     assert.equal(mine.listenerCount('addressChanged'), 0);
@@ -124,6 +125,57 @@ async function withGatewaySerial(impl, fn) {
 }
 
 test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
+  test('alternating Ethernet and Wi-Fi announcements only cause a switch after a timeout and serial check', async () => {
+    const result = makeDiscoveryResult();
+    const { api, updates } = makeClient({ strategy: makeStrategy({ [SERIAL]: result }) });
+    const probes = [];
+    await withGatewaySerial(async (ip) => {
+      probes.push(ip);
+      return { serial: SERIAL };
+    }, async () => {
+      for (const address of ['192.168.1.33', '192.168.1.31']) {
+        result.address = address;
+        result.emit('addressChanged', result);
+      }
+      assert.deepEqual(probes, []);
+      assert.deepEqual(updates, []);
+      assert.equal(api.sessionCookie, 'session=old');
+
+      api.getToken = async () => 'jwt';
+      api.getSessionCookie = async () => 'cookie';
+      api._scanMdnsDirect = async () => null;
+      api._fetch = async (url) => {
+        if (url.includes('192.168.1.31')) throw Object.assign(new Error('timeout'), { type: 'request-timeout' });
+        return { ok: true, status: 200 };
+      };
+      await api._request('/production.json');
+      assert.deepEqual(probes, ['192.168.1.33']);
+      assert.deepEqual(updates, ['192.168.1.33']);
+      assert.equal(api.envoyIp, '192.168.1.33');
+      assert.equal(api.sessionCookie, null);
+    });
+    api.destroy();
+  });
+
+  test('rejects an announced alternate when its live serial differs', async () => {
+    const strategy = makeStrategy();
+    const { api, updates } = makeClient({ strategy });
+    strategy.emit('result', makeDiscoveryResult({ address: '192.168.1.33' }));
+    api._scanMdnsDirect = async () => null;
+    const probes = [];
+    await withGatewaySerial(async (ip) => {
+      probes.push(ip);
+      return { serial: OTHER_SERIAL };
+    }, async () => {
+      assert.equal(await api.rediscoverIp('EHOSTUNREACH'), null);
+    });
+    assert.deepEqual(probes, ['192.168.1.33']);
+    assert.equal(api.envoyIp, '192.168.1.31');
+    assert.equal(api.sessionCookie, 'session=old');
+    assert.deepEqual(updates, []);
+    api.destroy();
+  });
+
   test('recovers via Homey discovery cache + /info.xml verification and retries once', async () => {
     const cached = makeDiscoveryResult({ id: SERIAL, address: '192.168.1.42' });
     const strategy = makeStrategy({ [SERIAL]: cached });
