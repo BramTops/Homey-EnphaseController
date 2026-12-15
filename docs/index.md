@@ -15,7 +15,7 @@ See the watts. Set the rules.
 [Get it in the Homey App Store](https://homey.app/en-nl/app/nl.creitive.enlighten/){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [Try the test version](https://homey.app/en-nl/app/nl.creitive.enlighten/test/){: .btn .fs-5 .mb-4 .mb-md-0 }
 
-💬 Questions or feedback? Join the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).<br>
+💬 Questions or feedback? Join the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) ([Dutch community topic](https://community.homey.app/t/app-pro-enphase-controller-nl/163515)).<br>
 🐞 Found a bug? [Report a problem](report-a-problem.md).
 {: .fs-4 .mt-4 }
 
@@ -88,6 +88,6 @@ The full walkthrough, including which Enphase account to use, is in [Getting sta
 
 ## Support
 
-- Questions and feedback: the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
+- Questions and feedback: the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) ([Dutch community topic](https://community.homey.app/t/app-pro-enphase-controller-nl/163515)).
 - Bugs: see [Report a problem](report-a-problem.md).
 - If you like the app, you can [sponsor its development](https://github.com/sponsors/BramTops).
