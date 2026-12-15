@@ -21,6 +21,7 @@ Found a bug? Send a Diagnostics Report, then report the problem on GitHub (prefe
 ## Before you start
 
 - Check the [FAQ and troubleshooting](faq.md) page. Your question may already be answered there.
+- Use the search box at the top of this page to search all the documentation.
 - For questions, ideas and feedback, use the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) ([Dutch community topic](https://community.homey.app/t/app-pro-enphase-controller-nl/163515)).
 - Bugs are preferably reported as a [GitHub issue](https://github.com/BramTops/Homey-EnphaseController/issues). Posting on the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720) ([Dutch community topic](https://community.homey.app/t/app-pro-enphase-controller-nl/163515)) is also fine. Either way, a Diagnostics Report is required.
 
