@@ -20,6 +20,11 @@ Homey store vs. this page:
 
 All notable changes to the Enphase Controller app for Homey Pro, newest first.
 
+## 2.2.2 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
+
+- Fixes missed [off-grid alerts during synchronization](guides/off-grid.md#flow-cards).
+- Avoids [unnecessary switches between Ethernet and Wi-Fi](guides/data-freshness.md#when-the-gateway-doesnt-answer).
+
 ## 2.2.1 ([Testing](https://homey.app/en-nl/app/nl.creitive.enlighten/test/))
 
 - Detects [power outages (off-grid)](guides/off-grid.md).

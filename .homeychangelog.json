@@ -1,4 +1,10 @@
 {
+  "2.2.2": {
+    "en": "Fixes missed off-grid alerts during synchronization. \nAvoids unnecessary switches between Ethernet and Wi-Fi.",
+    "nl": "Voorkomt gemiste off-gridmeldingen tijdens synchronisatie. \nVoorkomt onnodig wisselen tussen ethernet en wifi.",
+    "fr": "Alertes hors réseau pendant la synchronisation. \nConnexion plus stable avec Ethernet et Wi-Fi.",
+    "de": "Behebt fehlende Inselbetriebsmeldungen während der Synchronisierung. \nVermeidet unnötige Wechsel zwischen Ethernet und WLAN."
+  },
   "2.2.1": {
     "en": "Adds switching the house off-grid. \nNew devices default to Always on.",
     "nl": "Huis kan off-grid worden geschakeld. \nNieuwe apparaten standaard Altijd aan.",
