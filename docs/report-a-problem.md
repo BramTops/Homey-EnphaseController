@@ -40,7 +40,7 @@ Then:
 1. Go to **Settings** (⚙️) → **Apps**.
 2. Open **Enphase Controller**.
 3. Choose **Create Diagnostics Report** (at the bottom of the app page).
-4. Describe the problem briefly in the message field: what happened, which device, and roughly when.
+4. Describe the problem briefly in the message field: what you expected and what actually happened.
 5. Confirm to send the report.
 6. Homey shows a **report ID**, a code like `a1b2c3d4-e5f6-7890-abcd-ef1234567890` (a UUID). **Copy it or take a screenshot.** You need it in the next step.
 
@@ -53,17 +53,15 @@ Can't find the report ID anymore? Create a new report: as long as you're still w
 
 **Alternative:** post on the [Homey Community topic](https://community.homey.app/t/app-pro-enphase-controller/155720).
 
-Include:
+Include these three things:
 
 | What | Example |
 |:--|:--|
 | **Report ID** (from step 1) | `a1b2c3d4-e5f6-7890-abcd-ef1234567890` |
-| **What happened** and what you expected | "Solar power stayed at 0 W all morning; the Enphase app showed 3 kW." |
-| **When** it happened (date and time) | "1 December, around 10:15" |
-| **Which device(s)** | Enphase Solar, Enphase Grid, … |
-| **App version** | Shown on the app page in Homey, for example 2.2.0 |
-| **Your hardware**, if relevant | Metered or not, batteries, IQ System Controller, 1- or 3-phase |
-| **Screenshots**, if they help | The device, a setting or an error message |
+| **What you expected** | "Solar power should show about 3 kW, the same as in the Enphase app." |
+| **What actually happened** | "Solar power stayed at 0 W all morning." |
+
+That's all: your devices, app version and hardware are already in the Diagnostics Report.
 
 {: .important }
 **Always mention the report ID.** Without it the report can't be matched to your issue or post, and the logs are what make the problem solvable.
