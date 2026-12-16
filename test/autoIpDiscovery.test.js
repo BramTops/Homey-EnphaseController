@@ -145,7 +145,7 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
       api.getSessionCookie = async () => 'cookie';
       api._scanMdnsDirect = async () => null;
       api._fetch = async (url) => {
-        if (url.includes('192.168.1.31')) throw Object.assign(new Error('timeout'), { type: 'request-timeout' });
+        if (url.includes('192.168.1.31')) throw Object.assign(new Error('unreachable'), { code: 'EHOSTUNREACH' });
         return { ok: true, status: 200 };
       };
       await api._request('/production.json');
@@ -224,8 +224,8 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
         api.getSessionCookie = async () => 'cookie';
         api._fetch = async (url) => {
           if (url.includes('192.168.1.31')) {
-            const err = new Error('network timeout');
-            err.type = 'request-timeout';
+            const err = new Error('connect ECONNREFUSED 192.168.1.31:443');
+            err.code = 'ECONNREFUSED';
             throw err;
           }
           return { ok: true, status: 200 };
@@ -302,6 +302,13 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
       throw new Error('Unexpected TLS parse error');
     };
     await assert.rejects(() => enabledApi._request('/production.json'), /Unexpected TLS/);
+    assert.equal(called, false);
+
+    // A timeout only proves the gateway is slow, not that it moved
+    enabledApi._fetch = async () => {
+      throw Object.assign(new Error('network timeout'), { type: 'request-timeout' });
+    };
+    await assert.rejects(() => enabledApi._request('/production.json'), /network timeout/);
     assert.equal(called, false);
     enabledApi.destroy();
   });
