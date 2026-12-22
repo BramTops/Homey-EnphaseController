@@ -1,4 +1,10 @@
 {
+  "2.2.3": {
+    "en": "Improves device repair. \nMore reliable with slow gateways.",
+    "nl": "Verbetert de apparaatreparatie. \nBetrouwbaarder bij trage gateways.",
+    "fr": "Améliore la réparation d'appareils. \nPlus fiable avec les passerelles lentes.",
+    "de": "Verbessert die Gerätereparatur. \nZuverlässiger bei langsamen Gateways."
+  },
   "2.2.2": {
     "en": "Fixes missed off-grid alerts during synchronization. \nAvoids unnecessary switches between Ethernet and Wi-Fi.",
     "nl": "Voorkomt gemiste off-gridmeldingen tijdens synchronisatie. \nVoorkomt onnodig wisselen tussen ethernet en wifi.",
