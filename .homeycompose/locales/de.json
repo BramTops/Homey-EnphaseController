@@ -201,6 +201,9 @@
       "warning_no_gridpower": "Die Netzleistungsüberwachung (net-consumption) ist nicht aktiv, oder an diesem Gateway sind keine Stromwandler installiert. Homey kann Netzbezug und Netzeinspeisung nicht erfassen."
     },
     "error": {
+      "invalid_ip": "Ungültige IP-Adresse. Geben Sie die IP-Adresse des Gateways ein (z. B. 10.0.0.123), keinen Hostnamen.",
+      "gateway_serial_mismatch": "Das Gateway unter dieser IP-Adresse hat die Seriennummer __found__, nicht __expected__. Prüfen Sie die IP-Adresse und die Seriennummer.",
+      "gateway_unverified": "Das Gateway konnte unter dieser IP-Adresse nicht verifiziert werden. Prüfen Sie die IP-Adresse und ob das Gateway online ist, und versuchen Sie es erneut.",
       "legacy_solar_conflict": "Für dieses Gateway existiert bereits ein Gerät vom Typ Envoy-Gateway (Legacy) oder Enphase Solar (Legacy). Entfernen Sie zuerst das alte Gerät, koppeln Sie erneut und bauen Sie dann Ihre Flows mit dem neuen Enphase Solar-Gerät neu auf."
     },
     "migration": {

@@ -202,7 +202,10 @@
       "btn_close": "Fermer"
     },
     "error": {
-      "legacy_solar_conflict": "Un appareil Envoy Gateway (Legacy) ou Enphase Solar (Legacy) existe déjà pour cette passerelle. Supprimez d'abord l'ancien appareil, associez à nouveau, puis recréez vos Flows avec le nouvel appareil Enphase Solar."
+      "legacy_solar_conflict": "Un appareil Envoy Gateway (Legacy) ou Enphase Solar (Legacy) existe déjà pour cette passerelle. Supprimez d'abord l'ancien appareil, associez à nouveau, puis recréez vos Flows avec le nouvel appareil Enphase Solar.",
+      "invalid_ip": "Adresse IP invalide. Saisissez l'adresse IP de la passerelle (par exemple 10.0.0.123), et non un nom d'hôte.",
+      "gateway_serial_mismatch": "La passerelle à cette adresse IP a le numéro de série __found__, et non __expected__. Vérifiez l'adresse IP et le numéro de série.",
+      "gateway_unverified": "La passerelle n'a pas pu être vérifiée à cette adresse IP. Vérifiez l'adresse IP et que la passerelle est en ligne, puis réessayez."
     },
     "migration": {
       "blocked_title": "Ancien appareil Enphase détecté",

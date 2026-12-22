@@ -67,6 +67,7 @@ You can undo this at any time with the delete buttons on the same page. Before c
 
 During pairing the app also checks:
 
+- **The right gateway**: whether the IP address belongs to the gateway with that serial number. See [Gateway check](#gateway-check).
 - **Production limiting**: on a metered gateway with an installer/DIY account, it tests whether the gateway accepts production limits. The test briefly writes a setting and puts your original setting back straight away. See [Production control](guides/production-control.md).
 - **Unwired production meter**: some gateways say they have a production meter while no CT clamps are installed. Solar power would then stay around 0 W. The app detects this and turns on [Ignore production meter](devices/solar.md#settings) for you.
 
@@ -95,6 +96,15 @@ If your password changed or the gateway moved, open the device and choose **Repa
 
 {: .note }
 **New IP address?** Since version 2.2 the app finds the gateway again by itself when your router gives it a new IP address. Repair is only needed when automatic discovery doesn't work on your network. Giving the gateway a fixed IP address in your router is still the most reliable option.
+
+### Gateway check
+
+When you add a device, use Repair, or change the login, serial number or IP address in the settings, the app first reads the serial number from the gateway. It only signs in when that number matches yours. This prevents your access from being sent to another device by mistake, for example after a typing error or when the IP address now belongs to something else.
+
+- **"The gateway at this IP address has serial number …"**: the address belongs to a different gateway. Correct the IP address or the serial number.
+- **"The gateway could not be verified at this IP address"**: nothing answered, or it isn't an IQ Gateway (Envoy). Check the IP address and that the gateway is powered and on the network, then try again.
+
+In both cases nothing is changed, so existing devices keep their current connection.
 
 ## Next steps
 

@@ -51,8 +51,9 @@ Sources behind these notes:
 
 * HTTPS on port 443, self-signed certificate (certificate validation is disabled). Connect to a raw IP (IPv6 in square brackets); never `envoy.local` or other hostnames. mDNS names proved unreliable (not resolvable on Homey Pro, blocked on VLAN/mesh networks).
 * one shared keep-alive agent with a 4 s idle socket timeout. The gateway has few concurrent connection slots; idle sockets starve other clients and cause timeouts.
-* request timeouts 30 s for `/production.json`, 15 s for other endpoints (10 s for the cached `/ivp/meters` config read).
-* `GET /info.xml` is unauthenticated and contains the gateway serial as `<sn>...</sn>`. The app uses it to check the serial before switching to another IP address.
+* request timeouts 30 s for `/production.json`, 15 s for other endpoints (10 s for `/info.xml` and the cached `/ivp/meters` config read).
+* `GET /info.xml` is unauthenticated and contains the gateway serial as `<sn>...</sn>`. The app uses it to check the serial before switching to another IP address, and before sending a token to an address entered by the user. Refuse redirects on this request, otherwise another host can point it at the real gateway and pass.
+* this check catches mistakes, not deliberate spoofing: the response is unauthenticated and the certificate is not validated. The app records the certificate's SHA-256 fingerprint and logs changes, without blocking. Whether the certificate stays the same across firmware updates and resets is not known yet.
 
 ### 1.2 Response times **Observed**{: .label .label-yellow }
 

@@ -220,6 +220,7 @@ test.describe('setupRepairSession', () => {
       createApi: (cfg) => {
         apiConfigs.push(cfg);
         return {
+          verifyGateway: async () => {},
           fetchNewToken: async () => 'jwt-token-123',
           getSessionCookie: async () => 'cookie',
           evaluateTokenRole: () => ({ isMaintainer: true }),
@@ -290,6 +291,7 @@ test.describe('setupRepairSession', () => {
     setupRepairSession(driver, session, device, {
       errorPrefix: 'driver.battery',
       createApi: () => ({
+        verifyGateway: async () => {},
         fetchNewToken: async () => {
           throw new Error('EHOSTUNREACH');
         },

@@ -493,6 +493,7 @@ class GridDevice extends Homey.Device {
       });
 
       try {
+        await tempApi.verifyGateway();
         const token = await tempApi.fetchNewToken();
 
         this.log('Testing local connection and authentication with Envoy gateway...');
@@ -510,6 +511,7 @@ class GridDevice extends Homey.Device {
 
       } catch (err) {
         this.error('Failed to validate new settings:', err.message);
+        if (err.localeKey) throw new Error(this.homey.__(err.localeKey, err.localeTokens));
         const key = err.code === EnvoyApi.CREDENTIALS_REJECTED ? 'credentials_rejected' : 'save_settings_failed';
         throw new Error(this.homey.__(`driver.grid.error.${key}`, { message: err.message }));
       }

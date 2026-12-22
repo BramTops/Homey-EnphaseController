@@ -195,7 +195,10 @@
       "btn_close": "Sluiten"
     },
     "error": {
-      "legacy_solar_conflict": "Er bestaat al een apparaat van het type Envoy-gateway (Legacy) of Enphase Solar (Legacy) voor deze gateway. Verwijder eerst het oude apparaat, koppel daarna opnieuw en bouw dan je Flows opnieuw op met het nieuwe Enphase Solar-apparaat."
+      "legacy_solar_conflict": "Er bestaat al een apparaat van het type Envoy-gateway (Legacy) of Enphase Solar (Legacy) voor deze gateway. Verwijder eerst het oude apparaat, koppel daarna opnieuw en bouw dan je Flows opnieuw op met het nieuwe Enphase Solar-apparaat.",
+      "invalid_ip": "Ongeldig IP-adres. Voer het IP-adres van de gateway in (bijvoorbeeld 10.0.0.123), geen hostnaam.",
+      "gateway_serial_mismatch": "De gateway op dit IP-adres heeft serienummer __found__, niet __expected__. Controleer het IP-adres en serienummer.",
+      "gateway_unverified": "De gateway kon op dit IP-adres niet worden geverifieerd. Controleer het IP-adres en of de gateway online is en probeer het opnieuw."
     },
     "migration": {
       "blocked_title": "Ouder Enphase-apparaat gevonden",

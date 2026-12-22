@@ -201,6 +201,9 @@
       "warning_no_gridpower": "Grid power monitoring (net-consumption) is not active or clamps are not installed on this gateway. Homey will not be able to track main grid import/export."
     },
     "error": {
+      "invalid_ip": "Invalid IP address. Enter the gateway's IP address (for example 10.0.0.123), not a hostname.",
+      "gateway_serial_mismatch": "The gateway at this IP address has serial number __found__, not __expected__. Check the IP address and serial number.",
+      "gateway_unverified": "The gateway could not be verified at this IP address. Check the IP address and whether the gateway is online, then try again.",
       "legacy_solar_conflict": "An Envoy Gateway (Legacy) or Enphase Solar (Legacy) device already exists for this gateway. Remove the old device first, pair again, and then rebuild your Flows with the new Enphase Solar device."
     },
     "migration": {

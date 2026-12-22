@@ -23,6 +23,7 @@ All notable changes to the Enphase Controller app for Homey Pro, newest first.
 ## 2.2.3 (In development)
 
 - More reliable with slow gateways.
+- Checks [the gateway's serial number before connecting](getting-started.md#gateway-check).
 
 ## 2.2.2 (2026-12-22)
 
