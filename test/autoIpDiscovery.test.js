@@ -6,6 +6,8 @@ const { EventEmitter } = require('events');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const { Response } = require('node-fetch');
+
 const EnvoyApi = require('../lib/EnvoyApi');
 const EnphaseController = require('../app');
 
@@ -146,7 +148,7 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
       api._scanMdnsDirect = async () => null;
       api._fetch = async (url) => {
         if (url.includes('192.168.1.31')) throw Object.assign(new Error('unreachable'), { code: 'EHOSTUNREACH' });
-        return { ok: true, status: 200 };
+        return new Response('', { status: 200 });
       };
       await api._request('/production.json');
       assert.deepEqual(probes, ['192.168.1.33']);
@@ -194,7 +196,7 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
             err.code = 'EHOSTUNREACH';
             throw err;
           }
-          return { ok: true, status: 200 };
+          return new Response('', { status: 200 });
         };
 
         const res = await api._request('/production.json');
@@ -228,7 +230,7 @@ test.describe('EnvoyApi runtime rediscovery on unreachable errors', () => {
             err.code = 'ECONNREFUSED';
             throw err;
           }
-          return { ok: true, status: 200 };
+          return new Response('', { status: 200 });
         };
 
         const res = await api._request('/production.json');
