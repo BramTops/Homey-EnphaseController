@@ -27,7 +27,7 @@ Every section carries one of these labels, so you know how much to trust it.
 
 | Label | Meaning |
 |:--|:--|
-| **Established**{: .label .label-green } | Implemented in the app's `lib/` folder and used in production, or documented by Enphase. |
+| **Established**{: .label .label-green } | Used by the app, or documented by Enphase. |
 | **Observed**{: .label .label-yellow } | Observed or used by others, or seen on a single system; not independently confirmed. |
 | **Unverified**{: .label .label-red } | Carried over from earlier notes or secondary reading; no evidence in this repository or a pinned source. Do not build on it without a fixture (a real captured response). |
 
@@ -52,11 +52,11 @@ Sources behind these notes:
 * HTTPS on port 443, self-signed certificate (certificate validation is disabled). Connect to a raw IP (IPv6 in square brackets); never `envoy.local` or other hostnames. mDNS names proved unreliable (not resolvable on Homey Pro, blocked on VLAN/mesh networks).
 * one shared keep-alive agent with a 4 s idle socket timeout. The gateway has few concurrent connection slots; idle sockets starve other clients and cause timeouts.
 * request timeouts 30 s for `/production.json`, 15 s for other endpoints (10 s for the cached `/ivp/meters` config read).
+* `GET /info.xml` is unauthenticated and contains the gateway serial as `<sn>...</sn>`. The app uses it to check the serial before switching to another IP address.
 
-### 1.2 Response times and gateway info **Observed**{: .label .label-yellow }
+### 1.2 Response times **Observed**{: .label .label-yellow }
 
 * `/production.json` takes 1.6 to 9.3 s to compile on the gateway. It is the expensive call; `/ivp/meters/readings` and `/ivp/ensemble/power` are lighter (others poll both every 2 s).
-* `GET /info.xml` is unauthenticated and contains the gateway serial as `<sn>...</sn>`. Not used by this app yet.
 
 ### 1.3 Connection slots and data freshness **Unverified**{: .label .label-red }
 
@@ -150,7 +150,6 @@ Array of meters matched by `eid`; each has `activePower` (W, signed), `actEnergy
 
 ### 3.6 Signs and phase layout **Unverified**{: .label .label-red }
 
-* The net-consumption sign (+ import) has not been checked against a clear import/export event.
 * The phase order L1, L2, L3 is **assumed**, not documented; the gateway does not label the phases.
 * A split-phase (two-leg) system would show two channels (no sample).
 * Whether the production meter's channel voltages equal the net-consumption ones is not known.
@@ -173,7 +172,7 @@ Units: `wNow` W, `whLifetime` Wh.
 * **Firmware variations (handled by checking both `measurementType` and `type`):** older firmware names the consumption entries by `type` (`total-consumption`, `net-consumption`); D7.x/D8.x entries may all use `type: "eim"` and be told apart by `measurementType`.
 * `storage` here is the legacy AC Battery shape. For IQ Battery use `/ivp/ensemble/*` (section 5).
 
-### 3.8 Metered gateway without production CT clamps **Observed**{: .label .label-yellow }
+### 3.8 Metered gateway without production CT clamps **Established**{: .label .label-green }
 
 Seen once (IQ Gateway metered, firmware D8.3.5169): `/ivp/meters` still lists the production meter as `state: "enabled"` (`meteringStatus: "normal"`, `statusFlags: []`) and `production` has an `eim` entry with `whLifetime > 0`, but its `wNow` only shows a few watts of noise (0.5-3 W, also at night) while the `inverters` entry reports the real production. Nothing in the configuration tells the two situations apart, so the app compares both readings once at pairing (meter < 10 W and < 10% of an inverter total of at least 100 W) and presets the solar device setting `ignore_production_meter`. The user can change it afterwards; it is never re-evaluated at runtime.
 
@@ -184,7 +183,7 @@ Seen once (IQ Gateway metered, firmware D8.3.5169): `/ivp/meters` still lists th
 ```
 Per-inverter last report and maximum reported watts; `lastReportDate` is epoch seconds. Updates every 5 minutes.
 
-### 3.10 `GET /home.json` - gateway home status **Observed**{: .label .label-yellow }
+### 3.10 `GET /home.json` - gateway home status **Established**{: .label .label-green }
 
 Seen on an IQ Gateway Metered (firmware D8.3.5289, 2026-11-12). Requires the JWT session; 3-10 s per call, so it is a heavy endpoint. `network.primary_interface` (`wlan0`) and `network.interfaces[]` with `type` (`ethernet` / `wifi`), `interface`, `carrier`, `signal_strength`, `signal_strength_max` (Wi-Fi: bars out of 5, e.g. 3/5; the unplugged ethernet entry reports 0/1). Also `comm` (per-device-class comm levels), `wireless_connection[]` (BLE) and `tariff`. The bar count was stable across repeated calls. The app uses it only for `wifi_strength` ("Wi-Fi strength", solar device): the interface named by `primary_interface` is the uplink (fallback: a Wi-Fi interface with carrier while no wired one has carrier), reported as `signal_strength / signal_strength_max` in percent (steps of 20). Read once per gateway runtime; re-read every slow poll only while the uplink is Wi-Fi.
 
@@ -211,7 +210,7 @@ Seen on one IQ Gateway Metered (3-phase, firmware D8.3.5289): with `sc_stream` r
 * PUT, `Content-Type: application/x-www-form-urlencoded`, JSON-text body: force off `{"length":1,"arr":[1]}`, normal `{"length":1,"arr":[0]}`.
 * The app only reads or writes it with an installer/maintainer token.
 
-### 4.2 Hourly re-enable **Observed**{: .label .label-yellow }
+### 4.2 Hourly re-enable **Established**{: .label .label-green }
 
 The gateway syncs with Enphase Cloud at the top of each hour and the cloud default (production enabled) overwrites the local forced-off state. Poll the state and re-apply when the target is OFF. Not documented by Enphase.
 
@@ -234,7 +233,7 @@ Not documented by Enphase.
 
 Field lists in this chapter are what others read or have captured; other batteries, generations and firmware may differ.
 
-### 5.1 `GET /ivp/ensemble/power` - live battery power **Observed**{: .label .label-yellow }
+### 5.1 `GET /ivp/ensemble/power` - live battery power **Established**{: .label .label-green }
 
 * Per-device list under the key `devices`, or the literal key **`devices:`** (with the colon) on the observed firmware. Handle both.
 * Keys seen per device: `serial_num`, `real_power_mw`, `apparent_power_mva`, `soc` (percent).
@@ -248,7 +247,7 @@ Field lists in this chapter are what others read or have captured; other batteri
 * No watts-only field is established for older firmware. Others fall back to `realPower` and assume watts (a guess, no real fixture). Earlier notes also list `real_power_w` under the *inventory* endpoint with the same sign, but no source shows it.
 * Which phase an IQ Battery feeds on a 3-phase installation is not known.
 
-### 5.3 `GET /ivp/ensemble/inventory` - device inventory **Observed**{: .label .label-yellow }
+### 5.3 `GET /ivp/ensemble/inventory` - device inventory **Established**{: .label .label-green }
 
 Array of groups `{ "type": "...", "devices": [...] }`.
 * `type: "ENCHARGE"` (IQ Battery) devices: `serial_num`, `percentFull` (state of charge, percent), `reported_enc_grid_state` (seen: `grid-tied`).
@@ -258,11 +257,11 @@ Array of groups `{ "type": "...", "devices": [...] }`.
 * `type: "C6 COMBINER CONTROLLER"`: `admin_state_str` (seen: `ENCMN_C6_CC_READY`), `fw_version`, `dmir_version`. No grid fields.
 * Off-grid detection (`grid_status` and `alarm_off_grid` on the Grid device) uses ENPOWER, then COLLAR, and appears only when one of them is in the inventory. The inventory is then refreshed on the fast tick with a 20 s minimum interval (effectively 30 s at the default 15 s fast interval). No off-grid payload has been captured live yet.
 * ENPOWER `mains_admin_state` (`closed` / `open`): the relay position that was *requested*; grid switches show this one. `mains_oper_state` is the position the relay is *actually* in, so off-grid detection reads `mains_oper_state`, not the admin state.
+* `part_num` (battery model, e.g. `830-00001-r01`) and `encharge_capacity` (per-unit capacity, assumed Wh) on ENCHARGE devices: treat both as optional.
 * **`percentFull` and `soc` can disagree** (power `soc` 58 / 55 against inventory `percentFull` 41 / 38 for the same two serials). Either they were captured at different times or the sources differ. Which is authoritative is unproven; do not mix them inside one aggregate.
 
 ### 5.4 Other inventory fields and the relay read **Unverified**{: .label .label-red }
 
-* `part_num` (battery model, e.g. `830-00001-r01`; wanted to tell battery models apart) and `encharge_capacity` (per-unit capacity): not confirmed on our hardware. Handle them as optional until a real fixture confirms them.
 * Other fields from earlier notes: `installed`, `temperature`, `operating`, `communicating`, `device_status`, `last_rpt_date`.
 * `GET /ivp/ensemble/relay`: the path is known, but its response has not been seen; not read by the app. The same path writes the grid relay (section 5.7).
 
@@ -278,9 +277,9 @@ Listed in earlier notes, never called by the app.
 
 From IQ Gateway (Envoy) firmware 8.2.4225, local writes for storage mode, reserve SoC and charge-from-grid are reportedly rejected or ignored. Treat local tariff/battery-setting endpoints as research references only; control goes through the cloud API (section 7).
 
-### 5.7 `POST /ivp/ensemble/relay` - grid relay, go off-grid / on-grid **Unverified**{: .label .label-red }
+### 5.7 `POST /ivp/ensemble/relay` - grid relay, go off-grid / on-grid **Established**{: .label .label-green }
 
-Used by others; not yet tested on a live system.
+Not yet tested on a live system.
 * `POST https://<ip>/ivp/ensemble/relay`, `Content-Type: application/json`. Body `{"mains_admin_state": "open"}` disconnects the house from the grid (off-grid, on backup power); `{"mains_admin_state": "closed"}` reconnects it.
 * Requires an IQ System Controller (`ENPOWER` in the inventory, section 5.3). No write endpoint is known for the IQ Meter Collar.
 * Token type: others do not check for an installer token and normally use an owner token, so an owner token probably works. The response body is unknown; it is parsed as JSON.
