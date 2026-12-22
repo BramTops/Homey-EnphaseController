@@ -26,17 +26,24 @@ Add your Enphase system to Homey in a few minutes.
 
 ## Which Enphase account?
 
-The type of account decides what the app is allowed to do.
+Both **owner** and **installer / DIY** accounts let you monitor all devices and use Insights, Homey Energy, widgets and alerts. Which controls you can use depends on your account type and the hardware in your system.
 
-| Account | Monitoring | Production on/off | Production limiting |
-|:--|:--:|:--:|:--:|
-| **Owner** (homeowner) | ✅ | ❌ | ❌ |
-| **Installer / DIY** (maintainer) | ✅ | ✅ | ✅ when the gateway supports it |
+| What you can do | Owner (homeowner) | Installer / DIY (maintainer) |
+|:--|:--:|:--:|
+| [Solar](devices/solar.md) – monitor production | ✅ | ✅ |
+| Solar – [turn production on or off](devices/solar.md#controls) | ❌ | ✅ |
+| Solar – limit production | ❌ | ✅ On supported metered gateways |
+| [Grid](devices/grid.md) – monitor import, export and home consumption | ✅ | ✅ |
+| Grid – [disconnect from or reconnect to the grid](guides/off-grid.md#going-off-grid-on-purpose) | ❓ | ✅ |
+| [Battery](devices/battery.md) – monitor battery level and power | ✅ | ✅ |
+| Battery – charge, discharge or change mode | ❌ | ❌ |
+| [Inverters](devices/inverters.md) – monitor each microinverter’s power and status | ✅ | ✅ |
+| Inverters – control individual microinverters | ❌ | ❌ |
 
-With an owner account, everything is read-only. You still get all the measurements, Insights, Homey Energy, widgets and alerts.
+The **Grid** switch requires an **IQ System Controller**. To go off-grid, first disable [Always on](devices/grid.md#always-on) in the Grid device settings. It’s enabled by default.
 
 {: .note }
-The account type is checked on every login. If you switch accounts later (in the device settings, or with **Repair**), the controls are added or removed automatically. The **Control access** value on the [Enphase Solar](devices/solar.md#status-values) device shows which mode is active.
+The app checks your account type on every login. If you switch accounts in the device settings or with **Repair**, the app automatically adds or removes the solar controls. Check **Control access** on [Enphase Solar](devices/solar.md#status-values) to see whether you can control production.
 
 ### Getting control (maintainer) access
 
@@ -62,7 +69,7 @@ You can undo this at any time with the delete buttons on the same page. Before c
 2. Pick **Enphase Solar**. Start with this one: the [Solar inverters](devices/inverters.md) device needs it.
 3. The app looks for your gateway on the network. When it finds it, the **serial number and IP address are filled in for you**. If it doesn't, enter them yourself: the serial is on the gateway's label, the IP address is in your router's device list.
 4. Enter your **Enphase email and password** and choose **Authenticate**.
-5. The app connects to the gateway and tells you whether you have **control** (installer/DIY) or **read-only** (owner) access.
+5. The app connects to the gateway and tells you whether you can **control solar production** (installer/DIY) or **monitor it only** (owner).
 6. Add the device.
 
 During pairing the app also checks:
