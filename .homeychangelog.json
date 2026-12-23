@@ -1,9 +1,9 @@
 {
   "2.2.3": {
-    "en": "Improves device repair. \nMore reliable with slow gateways. \nChecks the gateway before signing in.",
-    "nl": "Verbetert de apparaatreparatie. \nBetrouwbaarder bij trage gateways. \nControleert de gateway vóór het inloggen.",
-    "fr": "Améliore la réparation d'appareils. \nPlus fiable avec les passerelles lentes. \nVérifie la passerelle avant la connexion.",
-    "de": "Verbessert die Gerätereparatur. \nZuverlässiger bei langsamen Gateways. \nPrüft das Gateway vor der Anmeldung."
+    "en": "Improves device repair. \nMore reliable with slow gateways. \nImproved gateway sign-in security.",
+    "nl": "Verbetert de apparaatreparatie. \nBetrouwbaarder bij trage gateways. \nVeiliger inloggen op de gateway.",
+    "fr": "Améliore la réparation d'appareils. \nPlus fiable avec les passerelles lentes. \nConnexion à la passerelle mieux sécurisée.",
+    "de": "Verbessert die Gerätereparatur. \nZuverlässiger bei langsamen Gateways. \nSicherere Anmeldung am Gateway."
   },
   "2.2.2": {
     "en": "Fixes missed off-grid alerts during synchronization. \nAvoids unnecessary switches between Ethernet and Wi-Fi.",
